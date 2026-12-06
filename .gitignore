@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtuelle Umgebungen (liegen ausserhalb, zur Sicherheit)
+venv/
+.venv/
+
+# FreeCAD-Sicherungsdateien
+*.FCStd1
+*.FCBak
