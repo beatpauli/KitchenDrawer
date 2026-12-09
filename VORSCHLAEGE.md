@@ -187,3 +187,64 @@ for name, form in platten.items():
 ## Nächster Schritt (offen)
 
 Prototyp mit Boden und vier Wänden als separate Datei, ohne bestehenden Code anzufassen.
+
+---
+
+# Plan: Projektorganisation
+
+Stand: 2026-12-09. Noch nichts davon umgesetzt. Kommt **vor** dem Neuaufbau.
+
+## Was aktuell fehlt
+
+1. **Migration nicht in `main`**: `main` steht auf FreeCAD 0.21 / Python 3.8 (PySide2); die
+   Migration liegt nur in `migration/freecad-26.3` (auch auf GitHub).
+2. **Kein README**: Zweck, nötige FreeCAD-Version (26.3), Startanleitung (FreeCAD-`python.exe`,
+   Makro oder `FreeCADCmd`), was wohin erzeugt wird.
+3. **Keine Ordnerstruktur**: alle Dateien im Hauptordner (Bauteile, Einstiegsskripte,
+   Experimente, fremdes Makro gemischt).
+4. **`Clone_Convert.py` ist fremd**: Makro von „mario52“ (FreeCAD-Wiki), keine Lizenzangabe,
+   wird nirgends importiert.
+5. **Keine Prüfung**: Fehler fallen erst in der GUI auf. Ein Prüfskript für `FreeCADCmd` fehlt.
+6. **Ablage und `.gitignore`**:
+   - kein fester Ordner für DXF/SVG/FCStd (`output/` → `.gitignore`);
+   - `.idea/` im Repository; auf dem Migrationsbranch auf „Python 3.13 (FreeCAD 26.3)“ eingestellt,
+     die Black-Einstellung zeigt noch auf Python 3.8.
+7. **Notizen nur lokal**: `REVIEW.md` / `VORSCHLAEGE.md` per `.gitignore` ausgeschlossen.
+   Alternative: GitHub-Issues oder `docs/` im Repository.
+8. **Ordner `../finger_connectors`**: früher Versuch mit Fingerverbindungen (eigenes `venv`,
+   nicht in Git).
+
+## Zielstruktur
+
+```
+KitchenDrawer/
+├── README.md
+├── drawer/            # Bauteile + workpiece.py (später: Platten, Verbindungen)
+├── scripts/           # main.py, main_print.py (Einstieg: anzeigen, exportieren)
+├── experiments/       # notebook.py, Prototypen
+├── third_party/       # Clone_Convert.py (fremdes Makro, mit Herkunftsangabe)
+├── docs/              # Notizen, Entscheidungen
+└── output/            # erzeugte DXF/SVG/FCStd → in .gitignore
+```
+
+Bestehende Dateien jetzt nur **verschieben, nicht umbenennen**; die Tippfehler
+(`pushbuttom`, `patern`) erledigen sich beim Neuaufbau.
+
+## Reihenfolge
+
+1. Im Migrationsbranch die zwei Fehler aus `REVIEW.md` beheben (geteiltes `shapes`,
+   `_translate`), dann nach `main` zusammenführen.
+2. README schreiben.
+3. Ordnerstruktur anlegen, Dateien verschieben, Imports und Startskripte anpassen.
+4. Prüfskript für `FreeCADCmd` (alle Teile erzeugen, gültige Körper, keine Überlappungen).
+5. Danach Neuaufbau beginnen (Prototyp, siehe oben).
+
+## Offene Entscheidungen
+
+- `Clone_Convert.py`: nach `third_party/` verschieben oder entfernen?
+- `../finger_connectors`: nach `experiments/` übernehmen oder liegen lassen?
+- `.idea/`: im Repository behalten oder in `.gitignore`?
+- Notizen (`REVIEW.md`, `VORSCHLAEGE.md`): privat lassen, nach `docs/` oder als GitHub-Issues?
+
+Hinweis: Die `.gitignore`-Einträge für die beiden Notizdateien liegen derzeit uncommittet im
+Arbeitsverzeichnis von `main`.
