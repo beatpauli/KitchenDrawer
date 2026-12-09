@@ -222,8 +222,7 @@ KitchenDrawer/
 ├── drawer/            # Bauteile + workpiece.py (später: Platten, Verbindungen)
 ├── scripts/           # main.py, main_print.py (Einstieg: anzeigen, exportieren)
 ├── experiments/       # notebook.py, Prototypen
-├── third_party/       # Clone_Convert.py (fremdes Makro, mit Herkunftsangabe)
-├── docs/              # Notizen, Entscheidungen
+├── docs/              # Notizen, Entscheidungen (REVIEW.md, VORSCHLAEGE.md)
 └── output/            # erzeugte DXF/SVG/FCStd → in .gitignore
 ```
 
@@ -234,18 +233,18 @@ Bestehende Dateien jetzt nur **verschieben, nicht umbenennen**; die Tippfehler
 
 1. ~~Im Migrationsbranch die zwei Fehler aus `REVIEW.md` beheben (geteiltes `shapes`,
    `_translate`), dann nach `main` zusammenführen.~~ **Erledigt** (PR #2 Migration, PR #3 Korrekturen).
-2. README schreiben. **Entwurf vorhanden** (`README.md`).
+2. ~~README schreiben.~~ **Erledigt** (`README.md`).
 3. Ordnerstruktur anlegen, Dateien verschieben, Imports und Startskripte anpassen.
+   **Begonnen:** `Clone_Convert.py` gelöscht, `docs/` angelegt, `.idea/` aus dem Repository entfernt.
 4. Prüfskript für `FreeCADCmd` (alle Teile erzeugen, gültige Körper, keine Überlappungen).
 5. Danach Neuaufbau beginnen (Prototyp, siehe oben).
 
 ## Offene Entscheidungen
 
-- `Clone_Convert.py`: nach `third_party/` verschieben oder entfernen?
-- `../finger_connectors`: nach `experiments/` übernehmen oder liegen lassen?
-- `.idea/`: im Repository behalten oder in `.gitignore`?
-- Notizen (`REVIEW.md`, `VORSCHLAEGE.md`): sind inzwischen im Repository committet; offen, ob
-  sie bei der Umstrukturierung nach `docs/` wandern.
+- ~~`Clone_Convert.py`: nach `third_party/` verschieben oder entfernen?~~ **Entschieden:** gelöscht.
+- ~~Notizen (`REVIEW.md`, `VORSCHLAEGE.md`)~~ **Entschieden:** liegen in `docs/` im Repository.
+- ~~`../finger_connectors`~~ **Entschieden:** gelöscht (unfertiger Entwurf, `venv` für FreeCAD 0.20).
+- ~~`.idea/`~~ **Entschieden:** in `.gitignore`, aus dem Repository entfernt (bleibt lokal erhalten).
 
 ## Entscheidung: Startweg
 

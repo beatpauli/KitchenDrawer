@@ -44,7 +44,7 @@ von FreeCAD 26.3 die Qt-Plugins sonst nicht findet, setzen sie vorher `QT_PLUGIN
 | `cutlery_tray_*.py` | Teile des Besteckeinsatzes |
 | `main.py`, `main_print.py` | Startskripte (siehe oben) |
 | `notebook.py` | Experimente |
-| `Clone_Convert.py` | Fremdes FreeCAD-Makro (Autor: mario52, FreeCAD-Wiki), nicht Teil des Modells |
+| `docs/` | Notizen: Code-Review, Vorschläge und Entscheidungen |
 
 Jedes Teil wird flach in der xy-Ebene gezeichnet (`draw()`), um die Materialdicke extrudiert
 (`extrude()`) und mit `move_to_final_position()` an seine Lage im Modell gebracht.
@@ -62,5 +62,5 @@ Der Start wird auf einen Ablauf **ohne FreeCAD-Fenster** umgestellt:
 - Damit entfallen der `QT_PLUGIN_PATH`-Workaround und die Abhängigkeit von der Qt-Version.
 
 Details, weitere Pläne (Ordnerstruktur, Prüfskript, Neuaufbau mit automatischen
-Fingerverbindungen) und Begründungen: [`VORSCHLAEGE.md`](VORSCHLAEGE.md).
-Offene Befunde aus dem Code-Review: [`REVIEW.md`](REVIEW.md).
+Fingerverbindungen) und Begründungen: [`docs/VORSCHLAEGE.md`](docs/VORSCHLAEGE.md).
+Offene Befunde aus dem Code-Review: [`docs/REVIEW.md`](docs/REVIEW.md).

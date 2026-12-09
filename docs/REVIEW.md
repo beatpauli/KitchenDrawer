@@ -2,6 +2,7 @@
 
 Stand: 2026-12-09, Commit `8ad015f`. Nur durch Lesen geprüft, nicht in FreeCAD 26.3 ausgeführt.
 Fehler 1 und 2 sind behoben (Commit `e9089d6`, PR #3); der Rest ist noch offen.
+`Clone_Convert.py` wurde inzwischen gelöscht; die Punkte dazu sind damit erledigt.
 
 ## Fehler
 
