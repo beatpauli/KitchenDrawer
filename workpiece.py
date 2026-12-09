@@ -13,7 +13,6 @@ class PartIdentifier(Enum):
 
 class Workpiece(ABC):
     name = None
-    shapes = dict()
 
     # Zeichnung
     START_VECTOR = App.Vector(0, 0, 0)
@@ -70,7 +69,8 @@ class Workpiece(ABC):
 
     def __init__(self, workpiece_name):
         self.name = workpiece_name
-        self.shapes.clear()
+        # Eigenes Dictionary pro Werkstück (frueher Klassenattribut, das alle Werkstücke geteilt haben)
+        self.shapes = {}
 
     def _cut_finger(self, edge: Part.LineSegment, finger_size, part_identifier) -> Part.Shape:
         cnt = math.modf(edge.length() / finger_size)

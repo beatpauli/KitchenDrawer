@@ -658,7 +658,7 @@ class Ui_MainWindow(object):
         self.pushButton.setText(_translate("MainWindow", "Reset", None))
         self.pushButton_1.setToolTip(_translate("MainWindow", "Ok for Convert Copy or Compount", None))
         self.pushButton_1.setText(_translate("MainWindow", "Ok", None))
-        self.PB_Help.setText(_translate("MainWindow", "Help"))
+        self.PB_Help.setText(_translate("MainWindow", "Help", None))
 
     def SIGNAL_comboBox_Changed(self, text):
         global uniteM_X
