@@ -1,8 +1,14 @@
+import os
 import sys
 
 import FreeCAD as App
 import FreeCADGui
-from PySide2.QtWidgets import QApplication
+from PySide.QtWidgets import QApplication  # FreeCAD-Wrapper: PySide2 (FreeCAD 0.21) bzw. PySide6 (ab 1.0)
+
+# Workaround FreeCAD-Issue #33882: Das python.exe von FreeCAD 26.3 findet die Qt-Plattform-Plugins nicht.
+_qt_plugins = os.path.join(App.getHomePath(), "lib", "qt6", "plugins")
+if os.path.isdir(_qt_plugins):
+    os.environ.setdefault("QT_PLUGIN_PATH", _qt_plugins)
 
 from body_center_rear import BodyCenterRear
 from body_left_rear import BodyLeftRear
@@ -43,9 +49,9 @@ if __name__ == "__main__":
 
     doc.recompute()
 
-    FreeCADGui.SendMsgToActiveView("ViewFit")
+    FreeCADGui.ActiveDocument.ActiveView.fitAll()
 
-    sys.exit(app.exec_())
+    sys.exit(app.exec())
 
     # x1 = 0 * start_finger
 # Part.LineSegment(App.Vector(0,0,0),App.Vector(start_finger,0,0))
