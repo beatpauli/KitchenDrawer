@@ -1,7 +1,9 @@
-import math
+# FreeCAD zuerst importieren: FreeCAD 26.3 entfernt beim Import u. a. 'math' wieder aus dem
+# Namensraum des Hauptskripts, wenn es vorher importiert wurde.
 import FreeCAD as App
 import Part
-from PySide2.QtWidgets import QApplication
+from PySide.QtWidgets import QApplication  # FreeCAD-Wrapper: PySide2 (FreeCAD 0.21) bzw. PySide6 (ab 1.0)
+import math
 
 def angle2(vecteur_x1, vecteur_y1, vecteur_x2, vecteur_y2, mode):
 # calcul de l'inclinaison d'une ligne a partir de deux Vecteurs

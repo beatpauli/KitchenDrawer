@@ -18,7 +18,7 @@ __Requires__ = "0.19"
 __Communication__ = "http://www.freecadweb.org/wiki/index.php?title=User:Mario52"
 
 #### Test FreeCAD.Version simple ############################################################################################################
-if int(FreeCAD.Version()[1]) < 18:  # Version de FreeCAD
+if (int(FreeCAD.Version()[0]), int(FreeCAD.Version()[1])) < (0, 18):  # Version de FreeCAD (auch 1.x / 26.x)
     FreeCAD.Console.PrintMessage("This version " + __title__ + " rmu  work with the FreeCAD 0.18 or higher." + "\n\n")
     FreeCAD.Console.PrintMessage("For the precedent version see the page " + "\n\n")
     FreeCAD.Console.PrintMessage(
@@ -146,12 +146,11 @@ resetIcon = [
     "          .++++++++.    ",
     "           ........     "]
 
-import PySide2
-from PySide2 import (QtWidgets, QtCore, QtGui)
-from PySide2.QtWidgets import (QWidget, QApplication, QSlider, QGraphicsView, QGraphicsScene, QVBoxLayout, QStyle)
-from PySide2.QtGui import (QPainter, QColor, QIcon)
-from PySide2.QtSvg import *
-import PySide2.QtXml
+# FreeCAD-Wrapper 'PySide': PySide2 (FreeCAD 0.21) bzw. PySide6 (ab FreeCAD 1.0).
+# Die frueheren Imports von QtSvg und QtXml wurden nicht verwendet und sind entfernt.
+from PySide import (QtWidgets, QtCore, QtGui)
+from PySide.QtWidgets import (QWidget, QApplication, QSlider, QGraphicsView, QGraphicsScene, QVBoxLayout, QStyle)
+from PySide.QtGui import (QPainter, QColor, QIcon)
 
 Gui = FreeCADGui
 App = FreeCAD
@@ -361,8 +360,9 @@ class Ui_MainWindow(object):
         self.comboBox.addItem(_fromUtf8(""))
         self.comboBox.addItem(_fromUtf8(""))
         self.comboBox.addItem(_fromUtf8(""))
-        QtCore.QObject.connect(self.comboBox, QtCore.SIGNAL("currentIndexChanged(QString)"),
-                               self.SIGNAL_comboBox_Changed)
+        # Qt6 kennt das Signal currentIndexChanged(QString) nicht mehr: Index-Signal nutzen und den Text nachreichen
+        self.comboBox.currentIndexChanged.connect(
+            lambda index: self.SIGNAL_comboBox_Changed(self.comboBox.itemText(index)))
 
         self.groupBox_3 = QtWidgets.QGroupBox()
 
@@ -536,7 +536,7 @@ class Ui_MainWindow(object):
         MainWindow.setWindowTitle(_translate("MainWindow", __title__, None))
         MainWindow.setWindowIcon(
             QtGui.QIcon(_fromUtf8(self.path + "Macro_CloneConvert.png")))  # change l'icone de la fenetre principale
-        MainWindow.setWindowFlags(PySide2.QtCore.Qt.WindowStaysOnTopHint)  # cette fonction met la fenetre en avant
+        MainWindow.setWindowFlags(QtCore.Qt.WindowStaysOnTopHint)  # cette fonction met la fenetre en avant
 
         self.groupBox_00.setTitle(_translate("MainWindow", "ver : " + __version__ + " : " + __date__, None))
         self.label.setText(_translate("MainWindow", "Clone Convert", None))
