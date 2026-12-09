@@ -232,9 +232,9 @@ Bestehende Dateien jetzt nur **verschieben, nicht umbenennen**; die Tippfehler
 
 ## Reihenfolge
 
-1. Im Migrationsbranch die zwei Fehler aus `REVIEW.md` beheben (geteiltes `shapes`,
-   `_translate`), dann nach `main` zusammenführen.
-2. README schreiben.
+1. ~~Im Migrationsbranch die zwei Fehler aus `REVIEW.md` beheben (geteiltes `shapes`,
+   `_translate`), dann nach `main` zusammenführen.~~ **Erledigt** (PR #2 Migration, PR #3 Korrekturen).
+2. README schreiben. **Entwurf vorhanden** (`README.md`).
 3. Ordnerstruktur anlegen, Dateien verschieben, Imports und Startskripte anpassen.
 4. Prüfskript für `FreeCADCmd` (alle Teile erzeugen, gültige Körper, keine Überlappungen).
 5. Danach Neuaufbau beginnen (Prototyp, siehe oben).
@@ -244,7 +244,28 @@ Bestehende Dateien jetzt nur **verschieben, nicht umbenennen**; die Tippfehler
 - `Clone_Convert.py`: nach `third_party/` verschieben oder entfernen?
 - `../finger_connectors`: nach `experiments/` übernehmen oder liegen lassen?
 - `.idea/`: im Repository behalten oder in `.gitignore`?
-- Notizen (`REVIEW.md`, `VORSCHLAEGE.md`): privat lassen, nach `docs/` oder als GitHub-Issues?
+- Notizen (`REVIEW.md`, `VORSCHLAEGE.md`): sind inzwischen im Repository committet; offen, ob
+  sie bei der Umstrukturierung nach `docs/` wandern.
 
-Hinweis: Die `.gitignore`-Einträge für die beiden Notizdateien liegen derzeit uncommittet im
-Arbeitsverzeichnis von `main`.
+## Entscheidung: Startweg
+
+Stand: 2026-12-09.
+
+**Bisher:** PyCharm mit dem `python.exe` von FreeCAD 26.3. Das Skript (`main.py`) startet selbst
+eine `QApplication` und das FreeCAD-Hauptfenster. Nicht offiziell vorgesehen, daher anfällig
+(`QT_PLUGIN_PATH`-Workaround, Qt-Probleme bei Migrationen); jeder Lauf öffnet ein neues Fenster.
+
+**Geprüfte Alternativen:**
+1. **Ohne Fenster rechnen, Ergebnis speichern:** PyCharm mit FreeCAD-`python.exe`, nur
+   `import FreeCAD, Part`, keine GUI. Erzeugen, prüfen, DXF/SVG exportieren, `output/schublade.FCStd`
+   speichern und in FreeCAD öffnen. Debugger bleibt, Qt-Workaround entfällt.
+2. Als Makro im laufenden FreeCAD (offiziell, stabil, sofort sichtbar; kein PyCharm-Debugger,
+   Module mit `importlib.reload` neu laden).
+3. `freecadcmd` im Terminal (wie 1, ohne PyCharm; für Prüfskript und Export).
+4. PyCharm-Debugger an laufendes FreeCAD anhängen (Remote-Debugging; zu aufwändig).
+
+**Entscheidung: Wir stellen auf Variante 1 um.**
+- Eine Funktion (z. B. `baue_schublade()`) liefert die Teile; das Startskript prüft, exportiert
+  und speichert die `.FCStd`.
+- `main.py` bleibt bis zur Umstellung unverändert (spätestens mit dem Neuaufbau).
+- Optional später: kleines Anzeige-Makro (Variante 2) mit demselben Code zum schnellen Anschauen.
