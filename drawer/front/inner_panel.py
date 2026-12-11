@@ -1,15 +1,15 @@
 import math
 
-from .front_handle import FrontHandle
-from .front_pushbuttom_hole import FrontPushbuttonHole
-from .front_rear_pushbuttom_hole import FrontRearPushbuttonHole
-from .workpiece import Workpiece
-from .workpiece import PartIdentifier
+from .handle_recess import HandleRecess
+from .push_button_cutout import PushButtonCutout
+from .inner_push_button_cutout import InnerPushButtonCutout
+from ..workpiece import Workpiece
+from ..workpiece import PartIdentifier
 import FreeCAD as App
 import Part
 
 
-class FrontRear(Workpiece):
+class InnerPanel(Workpiece):
 
     def __init__(self, workpiece_name):
         super().__init__(workpiece_name)
@@ -63,7 +63,7 @@ class FrontRear(Workpiece):
         for finger_cut in self.shapes.keys():
             workpiece = workpiece.cut(self.shapes.get(finger_cut))
 
-        handle = FrontHandle("Griffmulde")
+        handle = HandleRecess("Griffmulde")
         handle.draw()
 
         cutout_shape = handle.shapes.get("cutout")
@@ -72,7 +72,7 @@ class FrontRear(Workpiece):
         cutout_shape.Placement = cutout_shape.Placement.multiply(handle.move(move_x, move_y, 0))
         workpiece = workpiece.cut(cutout_shape)
 
-        # hole = FrontRearPushbuttonHole("Drückeraussparung_Rueckseite")
+        # hole = InnerPushButtonCutout("Drückeraussparung_Rueckseite")
         # hole.draw()
 
         # push_cutout_shape = hole.shapes.get("Drückeraussparung_Rueckseite")

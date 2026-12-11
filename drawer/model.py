@@ -7,26 +7,7 @@ from dataclasses import dataclass
 
 import Part
 
-from .body_center_rear import BodyCenterRear
-from .body_left_rear import BodyLeftRear
-from .body_left_sidewall import BodyLeftSidewall
-from .body_left_sidewall_right_extension import BodyLeftSidewallRightExtension
-from .body_partition_wall import BodyPartitionWall
-from .body_right_rear import BodyRightRear
-from .body_right_sidewall import BodyRightSidewall
-from .cutlery_tray_back_sidewall import CutleryTrayBackSidewall
-from .cutlery_tray_base_plate import CutleryTrayBasePlate
-from .cutlery_tray_divider import CutleryTrayDivider
-from .cutlery_tray_front_sidewall import CutleryTrayFrontSidewall
-from .cutlery_tray_left_sidewall import CutleryTrayLeftSidewall
-from .cutlery_tray_right_sidewall import CutleryTrayRightSidewall
-from .drawer_body import DrawerBody
-from .front import Front
-from .front_cover import FrontCover
-from .front_left_face import FrontLeftFace
-from .front_rear import FrontRear
-from .front_right_face import FrontRightFace
-from .pushbuttom import Pushbutton
+from . import body, cutlery_tray, front
 
 # Gruppen
 DRAWER = "drawer"              # Schubladenkörper, Front und Drücker (wird in main.py angezeigt)
@@ -51,29 +32,29 @@ class PartSpec:
 
 
 PARTS = (
-    #     Baugruppe        Python-Klasse                   Index Bauteilname
-    PartSpec(DRAWER,       DrawerBody,                     None, "Schubladenkörper Grundplatte"),
-    PartSpec(DRAWER,       Front,                          None, "Front Vorderseite"),
-    PartSpec(DRAWER,       FrontRear,                      None, "Front Rückseite"),
-    PartSpec(DRAWER,       FrontLeftFace,                  None, "Front Stirnseite links"),
-    PartSpec(DRAWER,       FrontRightFace,                 None, "Front Stirnseite rechts"),
-    PartSpec(DRAWER,       FrontCover,                     None, "Front Deckel"),
-    PartSpec(DRAWER,       BodyRightSidewall,              None, "Schubladenkörper Rechte Seitenwand"),
-    PartSpec(DRAWER,       BodyLeftSidewall,               None, "Schubladenkörper Linke Seitenwand"),
-    PartSpec(DRAWER,       BodyPartitionWall,              None, "Schubladenkörper Trennwand"),
-    PartSpec(DRAWER,       BodyLeftSidewallRightExtension, None, "Schubladenkörper Linke Seitenwand Der Rechten Verlängerung"),
-    PartSpec(DRAWER,       BodyCenterRear,                 None, "Schubladenkörper Mittlere Rückseite"),
-    PartSpec(DRAWER,       BodyLeftRear,                   None, "Schubladenkörper Linke Rückseite"),
-    PartSpec(DRAWER,       BodyRightRear,                  None, "Schubladenkörper Rechte Rückseite"),
-    PartSpec(DRAWER,       Pushbutton,                     None, "Drücker"),
-    PartSpec(CUTLERY_TRAY, CutleryTrayBasePlate,           None, "Besteckträger Grundplatte"),
-    PartSpec(CUTLERY_TRAY, CutleryTrayRightSidewall,       None, "Besteckträger Rechte Seitenwand"),
-    PartSpec(CUTLERY_TRAY, CutleryTrayLeftSidewall,        None, "Besteckträger Linke Seitenwand"),
-    PartSpec(CUTLERY_TRAY, CutleryTrayFrontSidewall,       None, "Besteckträger Vordere Seitenwand"),
-    PartSpec(CUTLERY_TRAY, CutleryTrayDivider,             0,    "Besteckträger Unterteiler 1"),
-    PartSpec(CUTLERY_TRAY, CutleryTrayDivider,             1,    "Besteckträger Unterteiler 2"),
-    PartSpec(CUTLERY_TRAY, CutleryTrayDivider,             2,    "Besteckträger Unterteiler 3"),
-    PartSpec(CUTLERY_TRAY, CutleryTrayBackSidewall,        None, "Besteckträger Hintere Seitenwand"),
+    #     Baugruppe        Python-Klasse                Index Bauteilname
+    PartSpec(DRAWER,       body.BasePlate,              None, "Schubladenkörper Grundplatte"),
+    PartSpec(DRAWER,       front.OuterPanel,            None, "Front Vorderseite"),
+    PartSpec(DRAWER,       front.InnerPanel,            None, "Front Rückseite"),
+    PartSpec(DRAWER,       front.LeftEnd,               None, "Front Stirnseite links"),
+    PartSpec(DRAWER,       front.RightEnd,              None, "Front Stirnseite rechts"),
+    PartSpec(DRAWER,       front.Cover,                 None, "Front Deckel"),
+    PartSpec(DRAWER,       body.RightSideWall,          None, "Schubladenkörper rechte Seitenwand"),
+    PartSpec(DRAWER,       body.LeftSideWall,           None, "Schubladenkörper linke Seitenwand"),
+    PartSpec(DRAWER,       body.PartitionWall,          None, "Schubladenkörper Trennwand"),
+    PartSpec(DRAWER,       body.RightExtensionLeftWall, None, "Schubladenkörper linke Seitenwand der rechten Verlängerung"),
+    PartSpec(DRAWER,       body.CenterBackWall,         None, "Schubladenkörper mittlere Rückseite"),
+    PartSpec(DRAWER,       body.LeftBackWall,           None, "Schubladenkörper linke Rückseite"),
+    PartSpec(DRAWER,       body.RightBackWall,          None, "Schubladenkörper rechte Rückseite"),
+    PartSpec(DRAWER,       front.PushButton,            None, "Drücker"),
+    PartSpec(CUTLERY_TRAY, cutlery_tray.BasePlate,      None, "Besteckträger Grundplatte"),
+    PartSpec(CUTLERY_TRAY, cutlery_tray.RightWall,      None, "Besteckträger rechte Seitenwand"),
+    PartSpec(CUTLERY_TRAY, cutlery_tray.LeftWall,       None, "Besteckträger linke Seitenwand"),
+    PartSpec(CUTLERY_TRAY, cutlery_tray.FrontWall,      None, "Besteckträger vordere Seitenwand"),
+    PartSpec(CUTLERY_TRAY, cutlery_tray.Divider,        0,    "Besteckträger Unterteiler 1"),
+    PartSpec(CUTLERY_TRAY, cutlery_tray.Divider,        1,    "Besteckträger Unterteiler 2"),
+    PartSpec(CUTLERY_TRAY, cutlery_tray.Divider,        2,    "Besteckträger Unterteiler 3"),
+    PartSpec(CUTLERY_TRAY, cutlery_tray.BackWall,       None, "Besteckträger hintere Seitenwand"),
 )
 
 

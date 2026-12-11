@@ -3,6 +3,8 @@
 Stand: 2026-12-09, Commit `8ad015f`. Nur durch Lesen geprüft, nicht in FreeCAD 26.3 ausgeführt.
 Fehler 1 und 2 sind behoben (Commit `e9089d6`, PR #3); der Rest ist noch offen.
 `Clone_Convert.py` wurde inzwischen gelöscht; die Punkte dazu sind damit erledigt.
+Fehler 1–4 und die übrigen Abschnitte verwenden die damaligen Klassen- und Dateinamen; seit der
+Umbenennung (2026-12-11) gelten die neuen Namen, Zuordnung in `CLAUDE.md`.
 
 ## Fehler
 
@@ -42,19 +44,19 @@ werden aber **noch nicht korrigiert**. Bis dahin stehen sie in `tests/allowed_ov
 die Prüfung neue Fehler zuverlässig meldet; `check.py` zeigt sie weiterhin als „ERLAUBT“ an. Nach
 der Korrektur den Eintrag dort entfernen (sonst meldet `check.py` ihn als veraltet).
 
-### 5. Drücker geht durch die Rückseite der Front (`front_rear.py`)
+### 5. Drücker geht durch die Rückseite der Front (`front/inner_panel.py`)
 Front Rückseite × Drücker: 27,000 mm³ bei x 35,5–38,5, y 12–15, z 59,9–62,9. Der Stössel (3×3 mm)
-ragt durch die Rückseite; die Aussparung `FrontRearPushbuttonHole` ist in `front_rear.py`
+ragt durch die Rückseite; die Aussparung `front.InnerPushButtonCutout` ist in `front/inner_panel.py`
 auskommentiert.
 - **Fix:** Aussparung in der Rückseite der Front wieder aktivieren bzw. korrigieren.
 
-### 6. Aussparung in der Front minimal zu klein für den Drücker (`front_pushbuttom_hole.py`, `pushbuttom.py`)
+### 6. Aussparung in der Front minimal zu klein für den Drücker (`front/push_button_cutout.py`, `front/push_button.py`)
 Front Vorderseite × Drücker: 0,206 mm³ bei x 31,6–42,4, y 2,6–3,0, z 59,9–62,9. Sehr dünner
 Streifen an der Innenseite der Front; vermutlich passen die Rundungen von Aussparung und Drücker
 nicht genau zueinander.
 - **Fix:** Kontur der Aussparung und des Drückers vergleichen und angleichen.
 
-### 7. Fingerverbindung Besteckeinsatz Grundplatte/Hintere Seitenwand passt nicht (`cutlery_tray_*.py`)
+### 7. Fingerverbindung Besteckeinsatz Grundplatte/Hintere Seitenwand passt nicht (`cutlery_tray/base_plate.py`, `cutlery_tray/back_wall.py`)
 Besteckträger Grundplatte × Besteckträger Hintere Seitenwand: 1075,500 mm³ bei x 190,6–424,2,
 y 273–276, z 40–43. Etwa die Hälfte der Verbindung (233,6 × 3 × 3 mm = 2102 mm³) überlappt:
 Finger und Aussparungen der beiden Teile liegen an dieser Kante an denselben Stellen.

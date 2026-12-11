@@ -1,12 +1,12 @@
 import math
 
-from .workpiece import Workpiece
-from .workpiece import PartIdentifier
+from ..workpiece import Workpiece
+from ..workpiece import PartIdentifier
 import FreeCAD as App
 import Part
 
 
-class CutleryTrayDivider(Workpiece):
+class Divider(Workpiece):
     divider_y_pos = 0
 
     def __init__(self, workpiece_name, divider):

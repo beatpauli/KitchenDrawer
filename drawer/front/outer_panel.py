@@ -1,15 +1,15 @@
 import math
 
-from .front_handle import FrontHandle
-from .front_patern import FrontPatern
-from .front_pushbuttom_hole import FrontPushbuttonHole
-from .workpiece import Workpiece
-from .workpiece import PartIdentifier
+from .handle_recess import HandleRecess
+from .pattern import Pattern
+from .push_button_cutout import PushButtonCutout
+from ..workpiece import Workpiece
+from ..workpiece import PartIdentifier
 import FreeCAD as App
 import Part
 
 
-class Front(Workpiece):
+class OuterPanel(Workpiece):
 
     def __init__(self, workpiece_name):
         super().__init__(workpiece_name)
@@ -44,7 +44,7 @@ class Front(Workpiece):
         for finger_cut in self.shapes.keys():
             workpiece = workpiece.cut(self.shapes.get(finger_cut))
 
-        handle = FrontHandle("Griffmulde")
+        handle = HandleRecess("Griffmulde")
         handle.draw()
 
         handle_outline_shape = handle.shapes.get("outline")
@@ -55,7 +55,7 @@ class Front(Workpiece):
         handle_cutout_shape = handle.shapes.get("cutout")
         handle_cutout_shape.Placement = handle_cutout_shape.Placement.multiply(handle.move(move_x, move_y, 0))
 
-        hole = FrontPushbuttonHole("Drückeraussparung")
+        hole = PushButtonCutout("Drückeraussparung")
         hole.draw()
 
         push_outline_shape = hole.shapes.get("outline")
@@ -66,7 +66,7 @@ class Front(Workpiece):
         push_cutout_shape = hole.shapes.get("cutout")
         push_cutout_shape.Placement = push_cutout_shape.Placement.multiply(hole.move(move_x, move_y, 0))
 
-        # patern = FrontPatern("Muster", 15, 3)
+        # patern = Pattern("Muster", 15, 3)
         # dim = patern.get_dimension()
         # move_x = 0.5 * (self.FRONT_BREITE - dim["length"]) - patern.STRUKTUR_DICKE
         # move_y = 0.5 * (self.FRONT_HOEHE - dim["width"]) - patern.STRUKTUR_DICKE

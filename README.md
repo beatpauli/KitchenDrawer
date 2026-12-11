@@ -71,11 +71,9 @@ geänderte `tests/reference.json` mit committen:
 | `drawer/` | Python-Paket mit allen Bauteilen |
 | `drawer/model.py` | Teileliste (`PARTS`) und `build_parts()`: welche Teile zum Modell gehören; von `main.py` und `check.py` genutzt |
 | `drawer/workpiece.py` | Basisklasse `Workpiece`: alle Masse und Parameter, Fingerausschnitte (`_cut_finger`), Rundungen (`_round_vertex`), Extrusion |
-| `drawer/body_*.py` | Teile des Schubladenkörpers |
-| `drawer/drawer_body.py` | Grundplatte des Schubladenkörpers |
-| `drawer/front*.py` | Teile der Front, Griffmulde (`front_handle.py`), Drücker-Aussparungen, Muster (`front_patern.py`, derzeit nicht verwendet) |
-| `drawer/pushbuttom.py` | Drücker |
-| `drawer/cutlery_tray_*.py` | Teile des Besteckeinsatzes |
+| `drawer/body/` | Teile des Schubladenkörpers (Grundplatte `BasePlate`, Seiten-, Trenn- und Rückwände) |
+| `drawer/front/` | Teile der Front, Griffmulde (`HandleRecess`), Drücker (`PushButton`) und seine Aussparungen, Muster (`Pattern`, derzeit nicht verwendet) |
+| `drawer/cutlery_tray/` | Teile des Besteckeinsatzes |
 | `scripts/` | Startskripte `main.py`, `main_print.py` und Prüfskript `check.py` (siehe oben) |
 | `tests/` | Referenzwerte und erlaubte Überschneidungen für `check.py` |
 | `docs/` | Notizen: Code-Review, Vorschläge und Entscheidungen |

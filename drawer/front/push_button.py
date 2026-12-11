@@ -2,14 +2,14 @@ import math
 
 import Draft
 
-from .workpiece import Workpiece
+from ..workpiece import Workpiece
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 import Sketcher
 
 
-class Pushbutton(Workpiece):
+class PushButton(Workpiece):
     DRUECKER_BREITE = 10
     DRUECKER_LAENGE = 15
     ANSCHLAG_BREITE = 2

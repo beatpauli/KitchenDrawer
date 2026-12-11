@@ -1,12 +1,12 @@
 import math
 
-from .workpiece import Workpiece
-from .workpiece import PartIdentifier
+from ..workpiece import Workpiece
+from ..workpiece import PartIdentifier
 import FreeCAD as App
 import Part
 
 
-class BodyRightSidewall(Workpiece):
+class PartitionWall(Workpiece):
 
     def __init__(self, workpiece_name):
         super().__init__(workpiece_name)
@@ -20,11 +20,6 @@ class BodyRightSidewall(Workpiece):
         v04 = App.Vector(v03.x - (self.SCHUBLADE_TIEFE + self.MATERIALDICKE), v03.y, v03.z)
         v05 = self.START_VECTOR
 
-        l01 = Part.LineSegment(v01, v02)
-        l02 = Part.LineSegment(v02, v03)
-        l03 = Part.LineSegment(v03, v04)
-        l04 = Part.LineSegment(v04, v05)
-
         # Vordere Arretierung des Besteckträgers
         v06 = App.Vector(v01.x + self.MATERIALDICKE, v01.y + self.SCHUBLADE_HOEHE - self.BESTECKEINSATZ_EINRASTER,
                          v01.z)
@@ -34,6 +29,11 @@ class BodyRightSidewall(Workpiece):
         v07 = App.Vector(v02a.x - self.MATERIALDICKE - self.BESTECKEINSATZ_EINRASTER_AUSSPARUNG_BREITE,
                          v02a.y + self.SCHUBLADE_HOEHE - self.BESTECKEINSATZ_EINRASTER, v02a.z)
         second_lock = Part.makePlane(self.BESTECKEINSATZ_EINRASTER_AUSSPARUNG_BREITE, self.BESTECKEINSATZ_EINRASTER, v07)
+
+        l01 = Part.LineSegment(v01, v02)
+        l02 = Part.LineSegment(v02, v03)
+        l03 = Part.LineSegment(v03, v04)
+        l04 = Part.LineSegment(v04, v05)
 
         # Aussparungen für die Finger der mittleren Rückseite
         hl02 = Part.LineSegment(v02a, v03a)
@@ -71,7 +71,10 @@ class BodyRightSidewall(Workpiece):
         # Drehe 90° im GUZ um die z-Achse
         rot_z = App.Rotation(App.Vector(0, 0, 1), Radian=angle)
 
-        new_place = App.Placement(App.Vector(self.START_VECTOR.x + 0.5 * (self.FRONT_BREITE + self.SCHUBLADE_BREITE) - self.MATERIALDICKE,
+        new_place = App.Placement(App.Vector(self.START_VECTOR.x +
+                                             self.VERLAENGERUNG_BREITE_LINKS +
+                                             0.5 * (self.FRONT_BREITE - self.SCHUBLADE_BREITE) -
+                                             self.MATERIALDICKE,
                                              self.START_VECTOR.y + (self.FRONT_TIEFE - self.MATERIALDICKE),
                                              self.START_VECTOR.z),
                                   rot_z.multiply(rot_x))

@@ -1,12 +1,12 @@
 import math
 
-from .workpiece import Workpiece
-from .workpiece import PartIdentifier
+from ..workpiece import Workpiece
+from ..workpiece import PartIdentifier
 import FreeCAD as App
 import Part
 
 
-class FrontRightFace(Workpiece):
+class RightEnd(Workpiece):
 
     def __init__(self, workpiece_name):
         super().__init__(workpiece_name)

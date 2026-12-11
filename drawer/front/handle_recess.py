@@ -2,14 +2,14 @@ import math
 
 import Draft
 
-from .workpiece import Workpiece
+from ..workpiece import Workpiece
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 import Sketcher
 
 
-class FrontHandle(Workpiece):
+class HandleRecess(Workpiece):
     AUSSPARUNG_BREITE = 112
     AUSSPARUNG_HOEHE = 26
     VERSTAERKUNG_BREITE = 3

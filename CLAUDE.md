@@ -19,8 +19,7 @@ nie ohne ausdrückliche Zusage committen oder pushen, keine Co-Authored-By-Zeile
 
 ## Namensschema für Bauteil-Klassen
 
-Entschieden 2026-12-11, **noch nicht umgesetzt** (eigener Branch, nach Abschluss von
-`feature/check-script`). Neue Klassen folgen schon jetzt diesem Schema.
+Entschieden und umgesetzt 2026-12-11. Neue Klassen folgen diesem Schema.
 
 - **Kein Präfix pro Baugruppe im Klassennamen** (nicht `CutleryTrayBasePlate`). Stattdessen ein
   Unterpaket pro Baugruppe in `drawer/`; der Ordner liefert den Zusammenhang:
@@ -32,7 +31,7 @@ Entschieden 2026-12-11, **noch nicht umgesetzt** (eigener Branch, nach Abschluss
 - Dateiname = Klassenname in snake_case (`LeftSideWall` → `left_side_wall.py`).
 - Die Bauteilnamen in FreeCAD (deutsch, letzte Spalte von `PARTS`) ändern sich dabei nicht.
 
-Zuordnung bisher → neu:
+Zuordnung bisher → neu (für alte Commits und `docs/REVIEW.md`):
 
 | Bisher                           | Neu                                  | Bauteil                                   |
 | -------------------------------- | ------------------------------------ | ----------------------------------------- |
@@ -61,7 +60,7 @@ Zuordnung bisher → neu:
 | `CutleryTrayBackSidewall`        | `cutlery_tray.BackWall`              | Hintere Seitenwand                        |
 | `CutleryTrayDivider`             | `cutlery_tray.Divider`               | Unterteiler                               |
 
-Nach dem Umbenennen muss `scripts/check.py` ohne Referenzänderung bestehen.
+Nach dem Umbenennen bestand `scripts/check.py` ohne Referenzänderung.
 
 ## Git
 
@@ -96,7 +95,8 @@ Nach dem Umbenennen muss `scripts/check.py` ohne Referenzänderung bestehen.
 
 ## Projektstruktur und Doku
 
-- `drawer/`: Bauteile (Paket, relative Imports). `scripts/`: Startskripte (nehmen den
+- `drawer/`: Bauteile (Paket, relative Imports), ein Unterpaket pro Baugruppe (`body/`, `front/`,
+  `cutlery_tray/`); `workpiece.py` und `model.py` direkt in `drawer/`. `scripts/`: Startskripte (nehmen den
   Projektordner selbst in `sys.path` auf). `docs/`: Notizen. `output/`: erzeugte Dateien, nicht im
   Repository.
 - Entscheidungen und Pläne in `docs/VORSCHLAEGE.md` festhalten, Review-Befunde in `docs/REVIEW.md`,

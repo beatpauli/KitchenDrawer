@@ -1,12 +1,12 @@
 import math
 
-from .workpiece import Workpiece
-from .workpiece import PartIdentifier
+from ..workpiece import Workpiece
+from ..workpiece import PartIdentifier
 import FreeCAD as App
 import Part
 
 
-class CutleryTrayFrontSidewall(Workpiece):
+class BackWall(Workpiece):
 
     def __init__(self, workpiece_name):
         super().__init__(workpiece_name)
@@ -30,8 +30,8 @@ class CutleryTrayFrontSidewall(Workpiece):
         l01 = Part.LineSegment(v01, v02)  # Untere Kante, Finger
         l90 = Part.LineSegment(v90, v01)  # Imaginäre Linie links über die ganze Höhe, Finger
         l02 = Part.LineSegment(v02, v03)  # Seite, keine Finger
-        l91 = Part.LineSegment(v02, v91)  # Imaginäre Linie rechts über die ganze Höhe, Finger
         l03 = Part.LineSegment(v03, v04)  # Einraster Breite, keine Finger
+        l91 = Part.LineSegment(v02, v91)  # Imaginäre Linie rechts über die ganze Höhe, Finger
         l04 = Part.LineSegment(v04, v05)  # Einraster Höhe, keine Finger
         l05 = Part.LineSegment(v05, v06)  # Obere Kante, keine Finger
         l06 = Part.LineSegment(v06, v07)  # Einraster Höhe, keine Finger
@@ -58,6 +58,7 @@ class CutleryTrayFrontSidewall(Workpiece):
         for finger_cut in self.shapes.keys():
             workpiece = workpiece.cut(self.shapes.get(finger_cut))
 
+        # workpiece.extrude()
         self.shapes[self.name] = workpiece
 
     def move_to_final_position(self) -> App.Placement:
@@ -68,7 +69,8 @@ class CutleryTrayFrontSidewall(Workpiece):
         new_place = App.Placement(App.Vector(
             self.START_VECTOR.x + self.VERLAENGERUNG_BREITE_LINKS + 0.5 * (self.FRONT_BREITE - self.SCHUBLADE_BREITE)
             - self.MATERIALDICKE,
-            self.START_VECTOR.y + self.FRONT_TIEFE + self.MATERIALDICKE + self.BESTECKEINSATZ_SPIEL,
+            self.START_VECTOR.y + self.FRONT_TIEFE + self.SCHUBLADE_TIEFE - self.VERLAENGERUNG_TIEFE -
+            self.MATERIALDICKE - self.BESTECKEINSATZ_SPIEL,
             self.START_VECTOR.z + (self.SCHUBLADE_HOEHE - self.BESTECKEINSATZ_HOEHE)
         ),
             rot_x)

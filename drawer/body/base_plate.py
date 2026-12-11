@@ -1,10 +1,10 @@
-from .workpiece import Workpiece
-from .workpiece import PartIdentifier
+from ..workpiece import Workpiece
+from ..workpiece import PartIdentifier
 import FreeCAD as App
 import Part
 
 
-class DrawerBody(Workpiece):
+class BasePlate(Workpiece):
 
     def __init__(self, workpiece_name):
         super().__init__(workpiece_name)

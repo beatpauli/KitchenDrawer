@@ -39,11 +39,11 @@ class PartSpec:
     part_name: str      # Bauteilname in FreeCAD, zugleich Schlüssel in tests/reference.json
 
 PARTS = (
-    #     Baugruppe        Python-Klasse                   Index Bauteilname
-    PartSpec(DRAWER,       DrawerBody,                     None, "Schubladenkörper Grundplatte"),
-    PartSpec(DRAWER,       Front,                          None, "Front Vorderseite"),
+    #     Baugruppe        Python-Klasse                Index Bauteilname
+    PartSpec(DRAWER,       body.BasePlate,              None, "Schubladenkörper Grundplatte"),
+    PartSpec(DRAWER,       front.OuterPanel,            None, "Front Vorderseite"),
     ...
-    PartSpec(CUTLERY_TRAY, CutleryTrayDivider,             0,    "Besteckträger Unterteiler 1"),
+    PartSpec(CUTLERY_TRAY, cutlery_tray.Divider,        0,    "Besteckträger Unterteiler 1"),
     ...
 )
 
@@ -54,8 +54,8 @@ def build_parts(groups=(DRAWER,)):
 Die Liste ist wie eine Tabelle ausgerichtet: gleiche Informationen stehen untereinander. Begriffe:
 Eine **Baugruppe** (z. B. Besteckeinsatz) besteht aus **Bauteilen** (z. B. Unterteiler 1).
 
-Beispiel `PartSpec(CUTLERY_TRAY, CutleryTrayDivider, 0, "Besteckträger Unterteiler 1")`:
-`build_part()` ruft `CutleryTrayDivider("Besteckträger Unterteiler 1", 0)` auf; die `0` ist der
+Beispiel `PartSpec(CUTLERY_TRAY, cutlery_tray.Divider, 0, "Besteckträger Unterteiler 1")`:
+`build_part()` ruft `cutlery_tray.Divider("Besteckträger Unterteiler 1", 0)` auf; die `0` ist der
 Index in `BESTECKEINSATZ_POS_TRENNWAND` (Position des Unterteilers). Teile mit `index` = `None`
 werden nur mit dem Bauteilnamen erzeugt. `cls` steht für „class“ (`class` selbst ist in Python als Name
 nicht erlaubt).
@@ -118,7 +118,7 @@ derzeit auskommentiert ist. Jede Ausnahme ist ein Teilepaar **mit Begründung**:
 ```json
 [
   {"parts": ["Drücker", "Front Rückseite"],
-   "reason": "Aussparung in front_rear.py auskommentiert, siehe REVIEW.md"}
+   "reason": "Aussparung in front/inner_panel.py auskommentiert, siehe REVIEW.md"}
 ]
 ```
 
@@ -221,7 +221,7 @@ Auf dem Branch `feature/check-script`.
 
 | Teile | Volumen | Bereich | Einschätzung | Entscheidung |
 | --- | --- | --- | --- | --- |
-| Front Rückseite × Drücker | 27,000 mm³ | x 35,5–38,5, y 12–15, z 59,9–62,9 | Der Stössel (3×3 mm) geht durch die Rückseite der Front; die Aussparung `FrontRearPushbuttonHole` ist in `front_rear.py` auskommentiert. | Fehler, `REVIEW.md` Nr. 5 |
+| Front Rückseite × Drücker | 27,000 mm³ | x 35,5–38,5, y 12–15, z 59,9–62,9 | Der Stössel (3×3 mm) geht durch die Rückseite der Front; die Aussparung `front.InnerPushButtonCutout` ist in `front/inner_panel.py` auskommentiert. | Fehler, `REVIEW.md` Nr. 5 |
 | Front Vorderseite × Drücker | 0,206 mm³ | x 31,6–42,4, y 2,6–3,0, z 59,9–62,9 | Sehr dünner Streifen an der Innenseite der Front: Die Aussparung in der Front ist an dieser Stelle minimal kleiner als der Drücker (vermutlich unterschiedliche Rundungen). | Fehler, `REVIEW.md` Nr. 6 |
 | Besteckträger Grundplatte × Besteckträger Hintere Seitenwand | 1075,500 mm³ | x 190,6–424,2, y 273–276, z 40–43 | Etwa die Hälfte der Verbindung (233,6 × 3 × 3 mm = 2102 mm³) überlappt: Finger und Aussparungen der beiden Teile passen an dieser Kante nicht zueinander. Der Besteckeinsatz wird in `main.py` derzeit nicht angezeigt. | Fehler, `REVIEW.md` Nr. 7 |
 

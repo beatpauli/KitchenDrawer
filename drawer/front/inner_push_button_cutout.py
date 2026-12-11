@@ -2,16 +2,16 @@ import math
 
 import Draft
 
-from .pushbuttom import Pushbutton
-from .workpiece import Workpiece
+from .push_button import PushButton
+from ..workpiece import Workpiece
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 import Sketcher
 
 
-class FrontRearPushbuttonHole(Workpiece):
-    AUSSPARUNG_BREITE = Pushbutton.STOESSEL_BREITE
+class InnerPushButtonCutout(Workpiece):
+    AUSSPARUNG_BREITE = PushButton.STOESSEL_BREITE
 
     def __init__(self, workpiece_name):
         super().__init__(workpiece_name)
@@ -41,12 +41,12 @@ class FrontRearPushbuttonHole(Workpiece):
         edge04 = l04.toShape()
 
         # Mittelpunkte der Kreise
-        c01 = App.Vector(self.START_VECTOR.x - 0.5 * Pushbutton.ABSTAND_SCHRAUBENLÖCHER, self.START_VECTOR.y, self.START_VECTOR.z)
-        c02 = App.Vector(self.START_VECTOR.x + 0.5 * Pushbutton.ABSTAND_SCHRAUBENLÖCHER, self.START_VECTOR.y, self.START_VECTOR.z)
+        c01 = App.Vector(self.START_VECTOR.x - 0.5 * PushButton.ABSTAND_SCHRAUBENLÖCHER, self.START_VECTOR.y, self.START_VECTOR.z)
+        c02 = App.Vector(self.START_VECTOR.x + 0.5 * PushButton.ABSTAND_SCHRAUBENLÖCHER, self.START_VECTOR.y, self.START_VECTOR.z)
 
         # Part.ArcOfCircle(Part.Circle(center, axis, radius), start_angle, end_angle)
-        a01 = Part.ArcOfCircle(Part.Circle(c01, self.Z_AXIS, 0.5 * Pushbutton.DURCHMESSER_SCHRAUBENLOCH), 0, 2 * math.pi)
-        a02 = Part.ArcOfCircle(Part.Circle(c02, self.Z_AXIS, 0.5 * Pushbutton.DURCHMESSER_SCHRAUBENLOCH), 0, 2 * math.pi)
+        a01 = Part.ArcOfCircle(Part.Circle(c01, self.Z_AXIS, 0.5 * PushButton.DURCHMESSER_SCHRAUBENLOCH), 0, 2 * math.pi)
+        a02 = Part.ArcOfCircle(Part.Circle(c02, self.Z_AXIS, 0.5 * PushButton.DURCHMESSER_SCHRAUBENLOCH), 0, 2 * math.pi)
         circle01 = a01.toShape()
         circle02 = a02.toShape()
 

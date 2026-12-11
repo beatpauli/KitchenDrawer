@@ -226,7 +226,8 @@ KitchenDrawer/
 ```
 
 Bestehende Dateien jetzt nur **verschieben, nicht umbenennen**; die Tippfehler
-(`pushbuttom`, `patern`) erledigen sich beim Neuaufbau.
+(`pushbuttom`, `patern`) erledigen sich beim Neuaufbau. *(Inzwischen durch die Umbenennung nach
+dem Namensschema erledigt, siehe Schritt 5.)*
 
 ## Reihenfolge
 
@@ -242,9 +243,10 @@ Bestehende Dateien jetzt nur **verschieben, nicht umbenennen**; die Tippfehler
    (`scripts/check.py`, siehe `PRUEFUNG.md`). Die drei beim ersten Lauf gefundenen
    Überschneidungen sind Fehler, werden später korrigiert (`REVIEW.md` Nr. 5–7) und sind bis dahin
    als Ausnahmen eingetragen.
-5. Bauteil-Klassen nach dem Namensschema umbenennen (Unterpakete `body/`, `front/`,
-   `cutlery_tray/`, englische Namen ohne Präfix; Schema und Zuordnung in `CLAUDE.md`).
-   Eigener Branch; `scripts/check.py` muss danach ohne Referenzänderung bestehen.
+5. ~~Bauteil-Klassen nach dem Namensschema umbenennen (Unterpakete `body/`, `front/`,
+   `cutlery_tray/`, englische Namen ohne Präfix; Schema und Zuordnung in `CLAUDE.md`).~~
+   **Umgesetzt** (2026-12-11, direkt auf `main`); `scripts/check.py` besteht ohne
+   Referenzänderung.
 6. Danach Neuaufbau beginnen (Prototyp, siehe oben).
 
 ## Offene Entscheidungen

@@ -2,16 +2,16 @@ import math
 
 import Draft
 
-from .pushbuttom import Pushbutton
-from .workpiece import Workpiece
+from .push_button import PushButton
+from ..workpiece import Workpiece
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 import Sketcher
 
 
-class FrontPushbuttonHole(Workpiece):
-    AUSSPARUNG_BREITE = Pushbutton.DRUECKER_BREITE
+class PushButtonCutout(Workpiece):
+    AUSSPARUNG_BREITE = PushButton.DRUECKER_BREITE
     VERSTAERKUNG_BREITE = 3
 
     def __init__(self, workpiece_name):
