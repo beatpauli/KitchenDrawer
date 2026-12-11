@@ -1,5 +1,5 @@
-from workpiece import Workpiece
-from workpiece import PartIdentifier
+from .workpiece import Workpiece
+from .workpiece import PartIdentifier
 import FreeCAD as App
 import Part
 

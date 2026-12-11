@@ -12,3 +12,6 @@ venv/
 
 # PyCharm-Einstellungen (rechnerspezifisch)
 .idea/
+
+# Erzeugte Dateien (DXF/SVG/FCStd)
+output/

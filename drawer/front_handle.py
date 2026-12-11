@@ -2,7 +2,7 @@ import math
 
 import Draft
 
-from workpiece import Workpiece
+from .workpiece import Workpiece
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part

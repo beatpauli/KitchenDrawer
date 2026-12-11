@@ -23,34 +23,35 @@ Modelliert werden:
 
 1. In PyCharm als Interpreter das `python.exe` von FreeCAD einrichten:
    `C:\Program Files\FreeCAD 26.3\bin\python.exe` (im Projekt als „Python 3.13 (FreeCAD 26.3)“ eingetragen).
-2. Arbeitsverzeichnis = Projektordner.
-3. Ausführen:
-   - `main.py`: erzeugt alle Teile an ihrer Endposition und zeigt das Modell in einem
+2. Ausführen:
+   - `scripts/main.py`: erzeugt alle Teile an ihrer Endposition und zeigt das Modell in einem
      FreeCAD-Fenster.
-   - `main_print.py`: erzeugt nur die Front, flach liegend (ohne Positionierung).
+   - `scripts/main_print.py`: erzeugt nur die Front, flach liegend (ohne Positionierung).
 
 Die Skripte starten selbst eine `QApplication` und das FreeCAD-Hauptfenster. Weil das `python.exe`
 von FreeCAD 26.3 die Qt-Plugins sonst nicht findet, setzen sie vorher `QT_PLUGIN_PATH`.
+Den Projektordner nehmen sie selbst in den Suchpfad auf; das Arbeitsverzeichnis spielt also keine Rolle.
 
 ## Aufbau
 
-| Datei | Inhalt |
+| Ordner / Datei | Inhalt |
 | --- | --- |
-| `workpiece.py` | Basisklasse `Workpiece`: alle Masse und Parameter, Fingerausschnitte (`_cut_finger`), Rundungen (`_round_vertex`), Extrusion |
-| `body_*.py` | Teile des Schubladenkörpers |
-| `drawer_body.py` | Grundplatte des Schubladenkörpers |
-| `front*.py` | Teile der Front, Griffmulde (`front_handle.py`), Drücker-Aussparungen, Muster (`front_patern.py`, derzeit nicht verwendet) |
-| `pushbuttom.py` | Drücker |
-| `cutlery_tray_*.py` | Teile des Besteckeinsatzes |
-| `main.py`, `main_print.py` | Startskripte (siehe oben) |
-| `notebook.py` | Experimente |
+| `drawer/` | Python-Paket mit allen Bauteilen |
+| `drawer/workpiece.py` | Basisklasse `Workpiece`: alle Masse und Parameter, Fingerausschnitte (`_cut_finger`), Rundungen (`_round_vertex`), Extrusion |
+| `drawer/body_*.py` | Teile des Schubladenkörpers |
+| `drawer/drawer_body.py` | Grundplatte des Schubladenkörpers |
+| `drawer/front*.py` | Teile der Front, Griffmulde (`front_handle.py`), Drücker-Aussparungen, Muster (`front_patern.py`, derzeit nicht verwendet) |
+| `drawer/pushbuttom.py` | Drücker |
+| `drawer/cutlery_tray_*.py` | Teile des Besteckeinsatzes |
+| `scripts/` | Startskripte `main.py`, `main_print.py` (siehe oben) |
 | `docs/` | Notizen: Code-Review, Vorschläge und Entscheidungen |
+| `output/` | Erzeugte Dateien (DXF/SVG/FCStd), nicht im Repository |
 
 Jedes Teil wird flach in der xy-Ebene gezeichnet (`draw()`), um die Materialdicke extrudiert
 (`extrude()`) und mit `move_to_final_position()` an seine Lage im Modell gebracht.
 
 **Masse ändern:** Alle Hauptmasse (Materialdicke, Fingerbreiten, Front, Schubladenkörper,
-Besteckeinsatz) stehen als Konstanten in `workpiece.py`.
+Besteckeinsatz) stehen als Konstanten in `drawer/workpiece.py`.
 
 ## Geplante Änderung
 

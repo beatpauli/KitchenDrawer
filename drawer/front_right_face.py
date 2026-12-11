@@ -1,21 +1,21 @@
 import math
 
-from workpiece import Workpiece
-from workpiece import PartIdentifier
+from .workpiece import Workpiece
+from .workpiece import PartIdentifier
 import FreeCAD as App
 import Part
 
 
-class FrontCover(Workpiece):
+class FrontRightFace(Workpiece):
 
     def __init__(self, workpiece_name):
         super().__init__(workpiece_name)
 
     def draw(self):
         v01 = self.START_VECTOR
-        v02 = App.Vector(v01.x + self.FRONT_BREITE, v01.y, v01.z)
+        v02 = App.Vector(v01.x + self.FRONT_HOEHE, v01.y, v01.z)
         v03 = App.Vector(v02.x, v02.y + self.FRONT_TIEFE, v02.z)
-        v04 = App.Vector(v03.x - self.FRONT_BREITE, v03.y, v03.z)
+        v04 = App.Vector(v03.x - self.FRONT_HOEHE, v03.y, v03.z)
         v05 = self.START_VECTOR
 
         l01 = Part.LineSegment(v01, v02)
@@ -33,10 +33,10 @@ class FrontCover(Workpiece):
         workpiece = Part.Face(wire01)
 
         # Aussparungen erstellen
-        self.shapes[self.name + " l01"] = self._cut_finger(l01, self.FINGER_BREITE_BREIT, PartIdentifier.FIRST_PART)
-        self.shapes[self.name + " l02"] = self._cut_finger(l02, self.FINGER_BREITE_SCHMAL, PartIdentifier.FIRST_PART)
-        self.shapes[self.name + " l03"] = self._cut_finger(l03, self.FINGER_BREITE_BREIT, PartIdentifier.FIRST_PART)
-        self.shapes[self.name + " l04"] = self._cut_finger(l04, self.FINGER_BREITE_SCHMAL, PartIdentifier.FIRST_PART)
+        self.shapes[self.name + " l01"] = self._cut_finger(l01, self.FINGER_BREITE_SCHMAL, PartIdentifier.FIRST_PART)
+        self.shapes[self.name + " l02"] = self._cut_finger(l02, self.FINGER_BREITE_SCHMAL, PartIdentifier.SECOND_PART)
+        self.shapes[self.name + " l03"] = self._cut_finger(l03, self.FINGER_BREITE_SCHMAL, PartIdentifier.FIRST_PART)
+        self.shapes[self.name + " l04"] = self._cut_finger(l04, self.FINGER_BREITE_SCHMAL, PartIdentifier.SECOND_PART)
 
         for finger_cut in self.shapes.keys():
             workpiece = workpiece.cut(self.shapes.get(finger_cut))
@@ -44,11 +44,11 @@ class FrontCover(Workpiece):
         self.shapes[self.name] = workpiece
 
     def move_to_final_position(self) -> App.Placement:
-        # keine Drehung
-        angle = 0
+        # Drehe 90° um die y-Achse
+        angle = -math.pi / 2  # -90°
         rot = App.Rotation(App.Vector(0, 1, 0), Radian=angle)
-        new_place = App.Placement(App.Vector(self.START_VECTOR.x,
+        new_place = App.Placement(App.Vector(self.START_VECTOR.x + self.FRONT_BREITE,
                                              self.START_VECTOR.y,
-                                             self.START_VECTOR.z + self.FRONT_HOEHE - self.MATERIALDICKE),
+                                             self.START_VECTOR.z),
                                   rot)
         return new_place

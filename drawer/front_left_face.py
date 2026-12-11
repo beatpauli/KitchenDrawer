@@ -1,12 +1,12 @@
 import math
 
-from workpiece import Workpiece
-from workpiece import PartIdentifier
+from .workpiece import Workpiece
+from .workpiece import PartIdentifier
 import FreeCAD as App
 import Part
 
 
-class FrontRightFace(Workpiece):
+class FrontLeftFace(Workpiece):
 
     def __init__(self, workpiece_name):
         super().__init__(workpiece_name)
@@ -47,7 +47,7 @@ class FrontRightFace(Workpiece):
         # Drehe 90° um die y-Achse
         angle = -math.pi / 2  # -90°
         rot = App.Rotation(App.Vector(0, 1, 0), Radian=angle)
-        new_place = App.Placement(App.Vector(self.START_VECTOR.x + self.FRONT_BREITE,
+        new_place = App.Placement(App.Vector(self.START_VECTOR.x + self.MATERIALDICKE,
                                              self.START_VECTOR.y,
                                              self.START_VECTOR.z),
                                   rot)

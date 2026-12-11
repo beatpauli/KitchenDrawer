@@ -1,10 +1,10 @@
 import math
 
-from front_handle import FrontHandle
-from front_pushbuttom_hole import FrontPushbuttonHole
-from front_rear_pushbuttom_hole import FrontRearPushbuttonHole
-from workpiece import Workpiece
-from workpiece import PartIdentifier
+from .front_handle import FrontHandle
+from .front_pushbuttom_hole import FrontPushbuttonHole
+from .front_rear_pushbuttom_hole import FrontRearPushbuttonHole
+from .workpiece import Workpiece
+from .workpiece import PartIdentifier
 import FreeCAD as App
 import Part
 

@@ -1,21 +1,21 @@
 import math
 
-from workpiece import Workpiece
-from workpiece import PartIdentifier
+from .workpiece import Workpiece
+from .workpiece import PartIdentifier
 import FreeCAD as App
 import Part
 
 
-class BodyLeftSidewallRightExtension(Workpiece):
+class BodyLeftSidewall(Workpiece):
 
     def __init__(self, workpiece_name):
         super().__init__(workpiece_name)
 
     def draw(self):
         v01 = self.START_VECTOR
-        v02 = App.Vector(v01.x + (self.VERLAENGERUNG_TIEFE + self.MATERIALDICKE), v01.y, v01.z)
+        v02 = App.Vector(v01.x + (self.SCHUBLADE_TIEFE + self.MATERIALDICKE), v01.y, v01.z)
         v03 = App.Vector(v02.x, v02.y + self.SCHUBLADE_HOEHE, v02.z)
-        v04 = App.Vector(v03.x - (self.VERLAENGERUNG_TIEFE + self.MATERIALDICKE), v03.y, v03.z)
+        v04 = App.Vector(v03.x - (self.SCHUBLADE_TIEFE + self.MATERIALDICKE), v03.y, v03.z)
         v05 = self.START_VECTOR
 
         l01 = Part.LineSegment(v01, v02)
@@ -32,10 +32,10 @@ class BodyLeftSidewallRightExtension(Workpiece):
             [edge01, edge02, edge03, edge04])
         workpiece = Part.Face(wire01)
 
-        self.shapes[self.name + " l01"] = self._cut_finger(l01, self.FINGER_BREITE_BREIT, PartIdentifier.FIRST_PART)
+        self.shapes[self.name + " l01"] = self._cut_finger(l01, self.FINGER_BREITE_BREIT, PartIdentifier.SECOND_PART)
         self.shapes[self.name + " l02"] = self._cut_finger(l02, self.FINGER_BREITE_BREIT, PartIdentifier.SECOND_PART)
         # Keine Finger für die obere Kante l03
-        self.shapes[self.name + " l04"] = self._cut_finger(l04, self.FINGER_BREITE_BREIT, PartIdentifier.SECOND_PART)
+        self.shapes[self.name + " l04"] = self._cut_finger(l04, self.FINGER_BREITE_BREIT, PartIdentifier.FIRST_PART)
 
         for finger_cut in self.shapes.keys():
             workpiece = workpiece.cut(self.shapes.get(finger_cut))
@@ -50,14 +50,8 @@ class BodyLeftSidewallRightExtension(Workpiece):
         # Drehe 90° im GUZ um die z-Achse
         rot_z = App.Rotation(App.Vector(0, 0, 1), Radian=angle)
 
-        new_place = App.Placement(App.Vector(self.START_VECTOR.x +
-                                             0.5 * (self.FRONT_BREITE + self.SCHUBLADE_BREITE) -
-                                             self.VERLAENGERUNG_BREITE_RECHTS,
-                                             self.START_VECTOR.y +
-                                             self.FRONT_TIEFE +
-                                             self.SCHUBLADE_TIEFE -
-                                             self.VERLAENGERUNG_TIEFE -
-                                             self.MATERIALDICKE,
+        new_place = App.Placement(App.Vector(self.START_VECTOR.x + 0.5 * (self.FRONT_BREITE - self.SCHUBLADE_BREITE),
+                                             self.START_VECTOR.y + (self.FRONT_TIEFE - self.MATERIALDICKE),
                                              self.START_VECTOR.z),
                                   rot_z.multiply(rot_x))
         return new_place

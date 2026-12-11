@@ -221,7 +221,6 @@ KitchenDrawer/
 ├── README.md
 ├── drawer/            # Bauteile + workpiece.py (später: Platten, Verbindungen)
 ├── scripts/           # main.py, main_print.py (Einstieg: anzeigen, exportieren)
-├── experiments/       # notebook.py, Prototypen
 ├── docs/              # Notizen, Entscheidungen (REVIEW.md, VORSCHLAEGE.md)
 └── output/            # erzeugte DXF/SVG/FCStd → in .gitignore
 ```
@@ -234,8 +233,11 @@ Bestehende Dateien jetzt nur **verschieben, nicht umbenennen**; die Tippfehler
 1. ~~Im Migrationsbranch die zwei Fehler aus `REVIEW.md` beheben (geteiltes `shapes`,
    `_translate`), dann nach `main` zusammenführen.~~ **Erledigt** (PR #2 Migration, PR #3 Korrekturen).
 2. ~~README schreiben.~~ **Erledigt** (`README.md`).
-3. Ordnerstruktur anlegen, Dateien verschieben, Imports und Startskripte anpassen.
-   **Begonnen:** `Clone_Convert.py` gelöscht, `docs/` angelegt, `.idea/` aus dem Repository entfernt.
+3. ~~Ordnerstruktur anlegen, Dateien verschieben, Imports und Startskripte anpassen.~~ **Erledigt:**
+   `Clone_Convert.py` gelöscht, `docs/` angelegt, `.idea/` aus dem Repository entfernt; Bauteile in
+   das Paket `drawer/` (relative Imports), Startskripte nach `scripts/` (nehmen den Projektordner
+   selbst in `sys.path` auf), `notebook.py` gelöscht, `output/` in `.gitignore`.
+   Geometrie aller 19 Teile mit `freecadcmd` gegen `main` verglichen: unverändert.
 4. Prüfskript für `FreeCADCmd` (alle Teile erzeugen, gültige Körper, keine Überlappungen).
 5. Danach Neuaufbau beginnen (Prototyp, siehe oben).
 
