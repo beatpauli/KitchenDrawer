@@ -238,8 +238,14 @@ Bestehende Dateien jetzt nur **verschieben, nicht umbenennen**; die Tippfehler
    das Paket `drawer/` (relative Imports), Startskripte nach `scripts/` (nehmen den Projektordner
    selbst in `sys.path` auf), `notebook.py` gelöscht, `output/` in `.gitignore`.
    Geometrie aller 19 Teile mit `freecadcmd` gegen `main` verglichen: unverändert.
-4. Prüfskript für `FreeCADCmd` (alle Teile erzeugen, gültige Körper, keine Überlappungen).
-5. Danach Neuaufbau beginnen (Prototyp, siehe oben).
+4. ~~Prüfskript (alle Teile erzeugen, gültige Körper, keine Überlappungen).~~ **Umgesetzt**
+   (`scripts/check.py`, siehe `PRUEFUNG.md`). Die drei beim ersten Lauf gefundenen
+   Überschneidungen sind Fehler, werden später korrigiert (`REVIEW.md` Nr. 5–7) und sind bis dahin
+   als Ausnahmen eingetragen.
+5. Bauteil-Klassen nach dem Namensschema umbenennen (Unterpakete `body/`, `front/`,
+   `cutlery_tray/`, englische Namen ohne Präfix; Schema und Zuordnung in `CLAUDE.md`).
+   Eigener Branch; `scripts/check.py` muss danach ohne Referenzänderung bestehen.
+6. Danach Neuaufbau beginnen (Prototyp, siehe oben).
 
 ## Offene Entscheidungen
 

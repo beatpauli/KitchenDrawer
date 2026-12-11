@@ -35,6 +35,31 @@ Aus `FrontPatern` kopiert; verwendet `number_x`, `Q1_AUSSEN`, `STRUKTUR_DICKE`, 
 `draw_outline_rect` wird derzeit nicht aufgerufen.
 - **Fix:** `outline = outline.makeFillet(...)` oder Methode entfernen.
 
+### Von `scripts/check.py` gefundene Überschneidungen (2026-12-11)
+
+Beim ersten Lauf der Prüfung gefunden (Details in `docs/PRUEFUNG.md`). Alle drei sind **Fehler**,
+werden aber **noch nicht korrigiert**. Bis dahin stehen sie in `tests/allowed_overlaps.json`, damit
+die Prüfung neue Fehler zuverlässig meldet; `check.py` zeigt sie weiterhin als „ERLAUBT“ an. Nach
+der Korrektur den Eintrag dort entfernen (sonst meldet `check.py` ihn als veraltet).
+
+### 5. Drücker geht durch die Rückseite der Front (`front_rear.py`)
+Front Rückseite × Drücker: 27,000 mm³ bei x 35,5–38,5, y 12–15, z 59,9–62,9. Der Stössel (3×3 mm)
+ragt durch die Rückseite; die Aussparung `FrontRearPushbuttonHole` ist in `front_rear.py`
+auskommentiert.
+- **Fix:** Aussparung in der Rückseite der Front wieder aktivieren bzw. korrigieren.
+
+### 6. Aussparung in der Front minimal zu klein für den Drücker (`front_pushbuttom_hole.py`, `pushbuttom.py`)
+Front Vorderseite × Drücker: 0,206 mm³ bei x 31,6–42,4, y 2,6–3,0, z 59,9–62,9. Sehr dünner
+Streifen an der Innenseite der Front; vermutlich passen die Rundungen von Aussparung und Drücker
+nicht genau zueinander.
+- **Fix:** Kontur der Aussparung und des Drückers vergleichen und angleichen.
+
+### 7. Fingerverbindung Besteckeinsatz Grundplatte/Hintere Seitenwand passt nicht (`cutlery_tray_*.py`)
+Besteckträger Grundplatte × Besteckträger Hintere Seitenwand: 1075,500 mm³ bei x 190,6–424,2,
+y 273–276, z 40–43. Etwa die Hälfte der Verbindung (233,6 × 3 × 3 mm = 2102 mm³) überlappt:
+Finger und Aussparungen der beiden Teile liegen an dieser Kante an denselben Stellen.
+- **Fix:** `PartIdentifier` bzw. Fingerausschnitte an dieser Kante der beiden Teile prüfen.
+
 ## Hinweise zur Migration
 
 - PySide-Wrapper, `exec()`, `fitAll()` und Signal-Umstellung per Lambda sind korrekt. In
@@ -48,6 +73,10 @@ Aus `FrontPatern` kopiert; verwendet `number_x`, `Q1_AUSSEN`, `STRUKTUR_DICKE`, 
 - Kommentar in `notebook.py` (FreeCAD entfernt `math` aus dem Namensraum): ungewöhnlich,
   `workpiece.py` importiert `math` problemlos vor FreeCAD. Issue-Nummer ergänzen oder streichen.
   Nebenbei: `v1.normalize()` verändert `v1` selbst.
+  **Korrektur (2026-12-11):** Der Kommentar war richtig. Beim ersten Lauf von `scripts/check.py`
+  fehlte das vorher importierte Modul `time` nach `import FreeCAD` (gilt für das Hauptskript, nicht
+  für importierte Module wie `workpiece.py`). `notebook.py` ist inzwischen gelöscht; die Regel steht
+  in `CLAUDE.md` und `docs/PRUEFUNG.md`.
 - `.idea/vcs.xml` neu im Commit; `.idea/` steht nicht in `.gitignore`.
 
 ## Wartbarkeit (optional)

@@ -8,10 +8,60 @@ nie ohne ausdrückliche Zusage committen oder pushen, keine Co-Authored-By-Zeile
 - **Code auf Englisch:** Namen von Funktionen, Variablen, Klassen, Konstanten, Dateien, Ordnern,
   Kommandozeilen-Optionen und JSON-Schlüsseln. Auch in Code-Beispielen in der Doku.
 - **Deutsch:** Kommentare, Docstrings, Doku (`README.md`, `docs/`), Commit-Messages und Texte,
-  die der Nutzer sieht (Ausgaben von Skripten, Objektnamen in FreeCAD wie „Front Vorderseite“).
+  die der Nutzer sieht (Ausgaben von Skripten, Bauteilnamen in FreeCAD wie „Front Vorderseite“).
+- **Begriffe:** Eine **Baugruppe** (z. B. Besteckeinsatz, `group`) besteht aus **Bauteilen**
+  (z. B. Unterteiler 1, `part`). Im Code englisch, in Texten deutsch.
+- **Datenlisten im Code wie eine Tabelle ausrichten** (z. B. `PARTS` in `drawer/model.py`): ein
+  Eintrag pro Zeile, gleiche Informationen untereinander, Kopfzeile als Kommentar.
 - Bestehende deutsche Bezeichner (z. B. `MATERIALDICKE`, `FRONT_BREITE` in `drawer/workpiece.py`)
   nicht nebenbei umbenennen. Sie werden beim Neuaufbau ersetzt oder in einem eigenen, abgesprochenen
   Schritt umbenannt.
+
+## Namensschema für Bauteil-Klassen
+
+Entschieden 2026-12-11, **noch nicht umgesetzt** (eigener Branch, nach Abschluss von
+`feature/check-script`). Neue Klassen folgen schon jetzt diesem Schema.
+
+- **Kein Präfix pro Baugruppe im Klassennamen** (nicht `CutleryTrayBasePlate`). Stattdessen ein
+  Unterpaket pro Baugruppe in `drawer/`; der Ordner liefert den Zusammenhang:
+  `drawer/body/` (Schubladenkörper), `drawer/front/` (Front inkl. Drücker),
+  `drawer/cutlery_tray/` (Besteckeinsatz). In `PARTS`: `body.BasePlate`, `cutlery_tray.Divider`.
+- Gleiche Klassennamen in verschiedenen Unterpaketen sind erlaubt (`body.BasePlate`, `cutlery_tray.BasePlate`).
+- Durchgängige Begriffe: `Wall` für Wände, `Back` für hinten (nicht `Rear`), `Panel` für die
+  Front-Platten, `Cutout`/`Recess` für Ausschnitte, `SideWall` statt `Sidewall`.
+- Dateiname = Klassenname in snake_case (`LeftSideWall` → `left_side_wall.py`).
+- Die Bauteilnamen in FreeCAD (deutsch, letzte Spalte von `PARTS`) ändern sich dabei nicht.
+
+Zuordnung bisher → neu:
+
+| Bisher                           | Neu                                  | Bauteil                                   |
+| -------------------------------- | ------------------------------------ | ----------------------------------------- |
+| `DrawerBody`                     | `body.BasePlate`                     | Schubladenkörper Grundplatte              |
+| `BodyLeftSidewall`               | `body.LeftSideWall`                  | Linke Seitenwand                          |
+| `BodyRightSidewall`              | `body.RightSideWall`                 | Rechte Seitenwand                         |
+| `BodyPartitionWall`              | `body.PartitionWall`                 | Trennwand                                 |
+| `BodyLeftSidewallRightExtension` | `body.RightExtensionLeftWall`        | Linke Seitenwand der rechten Verlängerung |
+| `BodyCenterRear`                 | `body.CenterBackWall`                | Mittlere Rückseite                        |
+| `BodyLeftRear`                   | `body.LeftBackWall`                  | Linke Rückseite                           |
+| `BodyRightRear`                  | `body.RightBackWall`                 | Rechte Rückseite                          |
+| `Front`                          | `front.OuterPanel`                   | Front Vorderseite                         |
+| `FrontRear`                      | `front.InnerPanel`                   | Front Rückseite                           |
+| `FrontLeftFace`                  | `front.LeftEnd`                      | Front Stirnseite links                    |
+| `FrontRightFace`                 | `front.RightEnd`                     | Front Stirnseite rechts                   |
+| `FrontCover`                     | `front.Cover`                        | Front Deckel                              |
+| `FrontHandle`                    | `front.HandleRecess`                 | Griffmulde (Ausschnitt)                   |
+| `FrontPushbuttonHole`            | `front.PushButtonCutout`             | Drücker-Aussparung vorne                  |
+| `FrontRearPushbuttonHole`        | `front.InnerPushButtonCutout`        | Drücker-Aussparung hinten                 |
+| `FrontPatern`                    | `front.Pattern`                      | Muster (nicht verwendet)                  |
+| `Pushbutton`                     | `front.PushButton`                   | Drücker                                   |
+| `CutleryTrayBasePlate`           | `cutlery_tray.BasePlate`             | Besteckträger Grundplatte                 |
+| `CutleryTrayLeftSidewall`        | `cutlery_tray.LeftWall`              | Linke Seitenwand                          |
+| `CutleryTrayRightSidewall`       | `cutlery_tray.RightWall`             | Rechte Seitenwand                         |
+| `CutleryTrayFrontSidewall`       | `cutlery_tray.FrontWall`             | Vordere Seitenwand                        |
+| `CutleryTrayBackSidewall`        | `cutlery_tray.BackWall`              | Hintere Seitenwand                        |
+| `CutleryTrayDivider`             | `cutlery_tray.Divider`               | Unterteiler                               |
+
+Nach dem Umbenennen muss `scripts/check.py` ohne Referenzänderung bestehen.
 
 ## Git
 
@@ -25,9 +75,15 @@ nie ohne ausdrückliche Zusage committen oder pushen, keine Co-Authored-By-Zeile
 - FreeCAD 26.3 (Python 3.13, PySide6) unter `C:\Program Files\FreeCAD 26.3`.
 - Ein System-Python ist nicht installiert. Python-Code läuft mit
   `C:\Program Files\FreeCAD 26.3\bin\python.exe` oder `freecadcmd.exe` (gleicher Ordner).
-- Geometrie-Änderungen ohne Fenster mit `freecadcmd` prüfen: Teile erzeugen und Volumen und
-  Bounding Box mit dem Stand vor der Änderung vergleichen. Sobald `scripts/check.py` existiert
-  (siehe `docs/PRUEFUNG.md`), stattdessen dieses verwenden.
+- Geometrie-Änderungen mit `scripts/check.py` prüfen (siehe `docs/PRUEFUNG.md`), über
+  `python.exe`, nicht `freecadcmd` (dort erscheint die Ausgabe nicht zuverlässig). Die Referenz
+  (`tests/reference.json`) nur nach Zusage neu schreiben (`--write-reference`).
+- In Hauptskripten `import FreeCAD` vor allen anderen Imports: FreeCAD 26.3 entfernt beim Import
+  vorher importierte Module (z. B. `time`) aus dem Namensraum des Hauptskripts.
+- Teile, die zum Modell gehören, stehen nur in `drawer/model.py` (`PARTS`).
+- Bauteilnamen mit echten Umlauten schreiben (ä, ö, ü), nicht ae/oe/ue: In FreeCAD 26.3 getestet
+  (Name, Beschriftung, Speichern/Öffnen). Beim Anlegen von Objekten zusätzlich `Label` setzen,
+  sonst zeigt FreeCAD Leerzeichen als `_`.
 - Neuer Code verwendet keine Qt/GUI, ausser er dient ausdrücklich der Anzeige
   (entschiedener Startweg: Variante 1 in `docs/VORSCHLAEGE.md`).
 

@@ -1,0 +1,27 @@
+{
+  "freecad_version": "26.3.0",
+  "parts": {
+    "Schubladenkörper Grundplatte": {"volume": 445349.25, "bound_box": [0.0, 0.0, 0.0, 454.0, 442.0, 3.0], "faces": 506},
+    "Front Vorderseite": {"volume": 120117.212525, "bound_box": [0.0, 0.0, 0.0, 454.0, 3.0, 98.0], "faces": 230},
+    "Front Rückseite": {"volume": 119086.712525, "bound_box": [0.0, 12.0, 0.0, 454.0, 15.0, 98.0], "faces": 274},
+    "Front Stirnseite links": {"volume": 3402.0, "bound_box": [0.0, 0.0, 0.0, 3.0, 15.0, 98.0], "faces": 78},
+    "Front Stirnseite rechts": {"volume": 3402.0, "bound_box": [451.0, 0.0, 0.0, 454.0, 15.0, 98.0], "faces": 78},
+    "Front Deckel": {"volume": 16308.0, "bound_box": [0.0, 0.0, 95.0, 454.0, 15.0, 98.0], "faces": 166},
+    "Schubladenkörper Rechte Seitenwand": {"volume": 106378.5, "bound_box": [428.15, 12.0, 0.0, 431.15, 442.0, 85.0], "faces": 126},
+    "Schubladenkörper Linke Seitenwand": {"volume": 106941.0, "bound_box": [22.85, 12.0, 0.0, 25.85, 442.0, 85.0], "faces": 106},
+    "Schubladenkörper Trennwand": {"volume": 106378.5, "bound_box": [178.15, 12.0, 0.0, 181.15, 442.0, 85.0], "faces": 126},
+    "Schubladenkörper Linke Seitenwand Der Rechten Verlängerung": {"volume": 40608.0, "bound_box": [356.85, 277.0, 0.0, 359.85, 442.0, 85.0], "faces": 62},
+    "Schubladenkörper Mittlere Rückseite": {"volume": 62256.0, "bound_box": [178.15, 277.0, 0.0, 431.15, 280.0, 85.0], "faces": 92},
+    "Schubladenkörper Linke Rückseite": {"volume": 38916.15, "bound_box": [22.85, 439.0, 0.0, 181.15, 442.0, 85.0], "faces": 60},
+    "Schubladenkörper Rechte Rückseite": {"volume": 17890.8, "bound_box": [356.85, 439.0, 0.0, 431.15, 442.0, 85.0], "faces": 46},
+    "Drücker": {"volume": 729.643538, "bound_box": [30.0, -12.0, 59.9, 44.0, 20.0, 62.9], "faces": 26},
+    "Besteckträger Grundplatte": {"volume": 183360.0, "bound_box": [182.15, 16.0, 40.0, 427.15, 276.0, 43.0], "faces": 579},
+    "Besteckträger Rechte Seitenwand": {"volume": 32998.5, "bound_box": [424.15, 16.0, 40.0, 427.15, 276.0, 85.0], "faces": 167},
+    "Besteckträger Linke Seitenwand": {"volume": 32917.5, "bound_box": [182.15, 16.0, 40.0, 185.15, 276.0, 85.0], "faces": 168},
+    "Besteckträger Vordere Seitenwand": {"volume": 31738.5, "bound_box": [178.15, 16.0, 40.0, 431.15, 19.0, 85.0], "faces": 116},
+    "Besteckträger Unterteiler 1": {"volume": 31572.0, "bound_box": [182.15, 74.0, 40.0, 427.15, 77.0, 85.0], "faces": 114},
+    "Besteckträger Unterteiler 2": {"volume": 31572.0, "bound_box": [182.15, 146.5, 40.0, 427.15, 149.5, 85.0], "faces": 114},
+    "Besteckträger Unterteiler 3": {"volume": 31572.0, "bound_box": [182.15, 219.0, 40.0, 427.15, 222.0, 85.0], "faces": 114},
+    "Besteckträger Hintere Seitenwand": {"volume": 31738.5, "bound_box": [178.15, 273.0, 40.0, 431.15, 276.0, 85.0], "faces": 116}
+  }
+}

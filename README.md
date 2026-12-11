@@ -32,18 +32,52 @@ Die Skripte starten selbst eine `QApplication` und das FreeCAD-Hauptfenster. Wei
 von FreeCAD 26.3 die Qt-Plugins sonst nicht findet, setzen sie vorher `QT_PLUGIN_PATH`.
 Den Projektordner nehmen sie selbst in den Suchpfad auf; das Arbeitsverzeichnis spielt also keine Rolle.
 
+Welche Baugruppen `main.py` anzeigt, steht in `GROUPS` oben in `scripts/main.py`. Standard ist die
+Schublade; für den Besteckeinsatz `GROUPS = (DRAWER, CUTLERY_TRAY)` setzen.
+
+Im Baum von FreeCAD heisst das Dokument „Küchenschublade“; jede Baugruppe ist ein Ordner
+(„Schublade“, „Besteckeinsatz“) mit ihren Bauteilen. Die Namen der Baugruppen stehen in
+`GROUP_NAMES` in `drawer/model.py`.
+
+## Prüfen
+
+`scripts/check.py` erzeugt alle 22 Teile ohne FreeCAD-Fenster und prüft sie (Details in
+[`docs/PRUEFUNG.md`](docs/PRUEFUNG.md)):
+
+1. Jedes Teil lässt sich erzeugen.
+2. Jedes Teil ist ein gültiger, zusammenhängender Körper mit Materialdicke.
+3. Die Teile überschneiden sich nicht (ausser erlaubten Ausnahmen in `tests/allowed_overlaps.json`).
+4. Volumen, Abmessungen und Flächenanzahl stimmen mit `tests/reference.json` überein.
+
+Ausführen in PyCharm mit dem FreeCAD-Interpreter oder im Terminal:
+
+```
+"C:\Program Files\FreeCAD 26.3\bin\python.exe" scripts\check.py
+```
+
+Exit-Code 0 = alles in Ordnung, 1 = Fehler. Dauer etwa eine Minute.
+
+**Nach einer absichtlichen Änderung** am Modell (z. B. ein Mass) die Referenz neu schreiben und die
+geänderte `tests/reference.json` mit committen:
+
+```
+"C:\Program Files\FreeCAD 26.3\bin\python.exe" scripts\check.py --write-reference
+```
+
 ## Aufbau
 
 | Ordner / Datei | Inhalt |
 | --- | --- |
 | `drawer/` | Python-Paket mit allen Bauteilen |
+| `drawer/model.py` | Teileliste (`PARTS`) und `build_parts()`: welche Teile zum Modell gehören; von `main.py` und `check.py` genutzt |
 | `drawer/workpiece.py` | Basisklasse `Workpiece`: alle Masse und Parameter, Fingerausschnitte (`_cut_finger`), Rundungen (`_round_vertex`), Extrusion |
 | `drawer/body_*.py` | Teile des Schubladenkörpers |
 | `drawer/drawer_body.py` | Grundplatte des Schubladenkörpers |
 | `drawer/front*.py` | Teile der Front, Griffmulde (`front_handle.py`), Drücker-Aussparungen, Muster (`front_patern.py`, derzeit nicht verwendet) |
 | `drawer/pushbuttom.py` | Drücker |
 | `drawer/cutlery_tray_*.py` | Teile des Besteckeinsatzes |
-| `scripts/` | Startskripte `main.py`, `main_print.py` (siehe oben) |
+| `scripts/` | Startskripte `main.py`, `main_print.py` und Prüfskript `check.py` (siehe oben) |
+| `tests/` | Referenzwerte und erlaubte Überschneidungen für `check.py` |
 | `docs/` | Notizen: Code-Review, Vorschläge und Entscheidungen |
 | `output/` | Erzeugte Dateien (DXF/SVG/FCStd), nicht im Repository |
 

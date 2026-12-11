@@ -1,6 +1,8 @@
 # Prüfskript: Funktionsweise und Umsetzung
 
-Stand: 2026-12-11. **Entwurf**, noch nicht umgesetzt. Entspricht Schritt 4 des Plans in
+Stand: 2026-12-11. **Umgesetzt** (`scripts/check.py`, `drawer/model.py`). Der erste Lauf fand drei
+Überschneidungen; alle sind Fehler, die später korrigiert werden (siehe Abschnitt 5). Entspricht
+Schritt 4 des Plans in
 [`VORSCHLAEGE.md`](VORSCHLAEGE.md).
 
 ## Zweck
@@ -24,27 +26,43 @@ tests/allowed_overlaps.json  Erlaubte Überschneidungen mit Begründung (von Han
 
 ## 1. Gemeinsame Teileliste: `drawer/model.py`
 
-Heute steht in `scripts/main.py` für jedes Teil ein eigener 8-Zeilen-Block. Würde das Prüfskript
-diese Blöcke kopieren, könnten Prüfung und Modell auseinanderlaufen. Deshalb kommt die Liste an
-eine Stelle:
+Früher stand in `scripts/main.py` für jedes Teil ein eigener 8-Zeilen-Block. Hätte das Prüfskript
+diese Blöcke kopiert, könnten Prüfung und Modell auseinanderlaufen. Deshalb steht die Liste an
+einer Stelle:
 
 ```python
-PARTS = [
-    # (Gruppe,       Klasse,             Name (Anzeige in FreeCAD),       weitere Argumente)
-    ("drawer",       DrawerBody,         "Schubladenkoerper Grundplatte", ()),
-    ("drawer",       Front,              "Front Vorderseite",             ()),
-    ...
-    ("cutlery_tray", CutleryTrayDivider, "Bestecktraeger Unterteiler 1",  (0,)),
-    ...
-]
+@dataclass(frozen=True)
+class PartSpec:
+    group: str          # Baugruppe, z. B. DRAWER oder CUTLERY_TRAY
+    cls: type           # Python-Klasse, die das Teil zeichnet und positioniert (Unterklasse von Workpiece)
+    index: int | None   # nur bei mehrfach vorhandenen Teilen: welches (Unterteiler: 0, 1, 2), sonst None
+    part_name: str      # Bauteilname in FreeCAD, zugleich Schlüssel in tests/reference.json
 
-def build_parts(groups=("drawer",)):
-    """Erzeugt die Teile an ihrer Endposition. Gibt eine Liste von (group, name, shape) zurück."""
+PARTS = (
+    #     Baugruppe        Python-Klasse                   Index Bauteilname
+    PartSpec(DRAWER,       DrawerBody,                     None, "Schubladenkörper Grundplatte"),
+    PartSpec(DRAWER,       Front,                          None, "Front Vorderseite"),
+    ...
+    PartSpec(CUTLERY_TRAY, CutleryTrayDivider,             0,    "Besteckträger Unterteiler 1"),
+    ...
+)
+
+def build_parts(groups=(DRAWER,)):
+    """Erzeugt alle Teile der angegebenen Gruppen. Gibt eine Liste von (group, part_name, shape) zurück."""
 ```
 
-`build_parts` macht pro Teil genau das, was heute in `main.py` steht: `draw()`, `extrude()`,
-`move_to_final_position()` auf die `Placement` anwenden. Die Namen entsprechen den heutigen
-Objektnamen in `main.py`.
+Die Liste ist wie eine Tabelle ausgerichtet: gleiche Informationen stehen untereinander. Begriffe:
+Eine **Baugruppe** (z. B. Besteckeinsatz) besteht aus **Bauteilen** (z. B. Unterteiler 1).
+
+Beispiel `PartSpec(CUTLERY_TRAY, CutleryTrayDivider, 0, "Besteckträger Unterteiler 1")`:
+`build_part()` ruft `CutleryTrayDivider("Besteckträger Unterteiler 1", 0)` auf; die `0` ist der
+Index in `BESTECKEINSATZ_POS_TRENNWAND` (Position des Unterteilers). Teile mit `index` = `None`
+werden nur mit dem Bauteilnamen erzeugt. `cls` steht für „class“ (`class` selbst ist in Python als Name
+nicht erlaubt).
+
+`build_part` macht pro Teil genau das, was früher in `main.py` stand: `draw()`, `extrude()`,
+`move_to_final_position()` auf die `Placement` anwenden. Die Bauteilnamen entsprechen den bisherigen
+Namen in `main.py`.
 
 Zwei Gruppen:
 
@@ -99,7 +117,7 @@ derzeit auskommentiert ist. Jede Ausnahme ist ein Teilepaar **mit Begründung**:
 
 ```json
 [
-  {"parts": ["Druecker", "Front Rueckseite"],
+  {"parts": ["Drücker", "Front Rückseite"],
    "reason": "Aussparung in front_rear.py auskommentiert, siehe REVIEW.md"}
 ]
 ```
@@ -121,12 +139,17 @@ Toleranzen: Volumen relativ 1e-6 (mindestens 0,001 mm³), Koordinaten 0,001 mm, 
 Ausserdem wird gemeldet, wenn ein Teil **neu** ist oder in der Referenz **fehlt**.
 
 Bei einer Abweichung zeigt die Meldung alten und neuen Wert, z. B.
-`Front Vorderseite: Volumen 120117.213 → 119890.400 (−226.813)`.
+`Volumen 120117.213 -> 119890.400 (-226.813)`.
 
 **Absichtliche Änderungen** (z. B. ein Mass in `workpiece.py` angepasst) bestätigt man mit
 `--write-reference`: Das Skript führt alle Prüfungen aus und schreibt die Referenz nur neu,
-wenn die Prüfungen 1–3 bestanden sind. Die Änderung an `tests/reference.json` ist danach im
-Git-Diff sichtbar und wird mit committet. So ist nachvollziehbar, wann sich welches Teil geändert hat.
+wenn die Prüfungen 1 und 2 bestanden sind. Die Änderung an `tests/reference.json` ist danach im
+Git-Diff sichtbar (ein Teil pro Zeile) und wird mit committet. So ist nachvollziehbar, wann sich
+welches Teil geändert hat.
+
+Abweichung vom ersten Entwurf: Überschneidungen (Prüfung 3) verhindern das Schreiben nicht. Sie
+hängen nicht von der Referenz ab und werden trotzdem als Fehler gemeldet. Sonst liesse sich die
+erste Referenz erst schreiben, wenn alle Überschneidungen geklärt sind.
 
 ## 3. Ausgabe
 
@@ -136,16 +159,18 @@ Erfundenes Beispiel, um das Format zu zeigen (die Fehler darin sind nicht echt):
 Prüfung KitchenDrawer – 22 Teile
 
 Erzeugung / Körper / Referenz
-  OK      Schubladenkoerper Grundplatte
+  OK      Schubladenkörper Grundplatte
   OK      Front Vorderseite
-  FEHLER  Front Rueckseite        Volumen 119086.713 → 118900.000 (−186.713)
+  FEHLER  Front Rückseite
+          - Volumen 119086.713 -> 118900.000 (-186.713)
   ...
 
-Überschneidungen (231 Paare, 37 genau geprüft)
-  ERLAUBT Druecker × Front Rueckseite   12.400 mm³  (Aussparung auskommentiert ...)
-  FEHLER  Front Vorderseite × Front Stirnseite links   1.800 mm³  bei x 0.0–3.0, y 0.0–3.0, z 12.0–24.0
+Überschneidungen (231 Paare, 52 genau geprüft)
+  ERLAUBT Front Rückseite x Drücker   27.000 mm³  (Aussparung auskommentiert ...)
+  FEHLER  Front Vorderseite x Front Stirnseite links   1.800 mm³  bei x 0.0–3.0, y 0.0–3.0, z 12.0–24.0
 
-Ergebnis: 2 Fehler, 1 erlaubte Ausnahme
+Ergebnis: 2 Fehler, 1 erlaubte Ausnahme(n), 0 Hinweis(e)
+Dauer: 55.0 s (Erzeugung 20.0 s, Überschneidungen 35.0 s)
 ```
 
 ## 4. Ausführen
@@ -155,36 +180,55 @@ Ergebnis: 2 Fehler, 1 erlaubte Ausnahme
 | PyCharm | `scripts/check.py` mit dem Interpreter „Python 3.13 (FreeCAD 26.3)“ ausführen |
 | Terminal | `"C:\Program Files\FreeCAD 26.3\bin\python.exe" scripts\check.py` |
 | Referenz neu schreiben | dasselbe mit `--write-reference` |
-| `freecadcmd` | `freecadcmd scripts\check.py` (nur Prüfmodus) |
+| `freecadcmd` | `freecadcmd scripts\check.py` (nur Prüfmodus, siehe unten) |
 
 - Kein Fenster, keine `QApplication`, kein `QT_PLUGIN_PATH`-Workaround: Das Skript importiert nur
   `FreeCAD` und `Part`. Damit ist es zugleich der erste Teil des entschiedenen Startwegs
   (Variante 1, siehe `VORSCHLAEGE.md`).
-- `freecadcmd` deutet zusätzliche Argumente als Dateien, die es öffnen soll. Deshalb läuft
-  `--write-reference` nur über `python.exe`. Ob `freecadcmd` den Exit-Code zuverlässig
-  weitergibt, wird bei der Umsetzung geprüft; massgeblich ist der Weg über `python.exe`.
+- **Massgeblich ist der Weg über `python.exe`.** Unter `freecadcmd` (getestet mit 26.3):
+  - Das Skript läuft nicht als `"__main__"`, sondern unter seinem Dateinamen (`"check"`);
+    `check.py` berücksichtigt das.
+  - Der Exit-Code kommt korrekt an.
+  - Die Ausgabe erschien im Test nicht, wenn sie umgeleitet wurde.
+  - Zusätzliche Argumente deutet `freecadcmd` als Dateien; `--write-reference` daher nur über `python.exe`.
+- **FreeCAD zuerst importieren:** FreeCAD 26.3 entfernt beim Import Module wie `time` wieder aus dem
+  Namensraum des Hauptskripts, wenn sie vorher importiert wurden (beim ersten Lauf von `check.py`
+  aufgetreten). Deshalb steht `import FreeCAD` in `check.py` ganz oben.
 - Wie die Startskripte nimmt `check.py` den Projektordner selbst in `sys.path` auf; das
   Arbeitsverzeichnis spielt keine Rolle.
-- Erwartete Laufzeit: wenige Sekunden bis etwa eine halbe Minute (die Booleschen Operationen der
-  Überschneidungsprüfung sind der grösste Teil).
+- Laufzeit: etwa 55 s, davon rund 20 s für das Erzeugen der Teile (bestehender Code) und rund 35 s
+  für die genaue Überschneidungsprüfung (52 Paare).
 
 ## 5. Umsetzung Schritt für Schritt
 
-Auf einem eigenen Branch.
+Auf dem Branch `feature/check-script`.
 
-1. **`drawer/model.py`** mit Teileliste und `build_parts()` anlegen. Inhalt 1:1 aus `main.py`,
-   inklusive der auskommentierten Besteckeinsatz-Teile.
-2. **`scripts/check.py`** mit den vier Prüfungen.
-3. **Erste Referenz schreiben** und gegen den bisherigen Code absichern: Volumen und Bounding Boxes
-   müssen mit den Werten übereinstimmen, die beim Umbau der Ordnerstruktur aus dem alten Code
-   ermittelt wurden. So ist sicher, dass `model.py` das Modell exakt wie `main.py` aufbaut.
-4. **Ersten Lauf auswerten**: Besonders Prüfung 3 wird am heutigen Modell zum ersten Mal
-   ausgeführt. Jede gefundene Überschneidung wird einzeln angeschaut und mit dir entschieden:
-   Fehler (später korrigieren, bis dahin als Ausnahme mit Verweis auf `REVIEW.md`) oder gewollt
-   (Ausnahme mit Begründung).
-5. **`scripts/main.py` auf `build_parts()` umstellen**: Die 14 Blöcke werden zu einer Schleife.
-   Danach muss `check.py` unverändert bestehen. Das belegt, dass `main.py` dasselbe Modell zeigt.
-6. README ergänzen (Abschnitt „Prüfen“), `VORSCHLAEGE.md` Schritt 4 als erledigt markieren.
+1. ~~**`drawer/model.py`** mit Teileliste und `build_parts()` anlegen.~~ **Erledigt.** 22 Teile in
+   zwei Gruppen (`drawer`, `cutlery_tray`).
+2. ~~**`scripts/check.py`** mit den vier Prüfungen.~~ **Erledigt.**
+3. ~~**Erste Referenz schreiben** und gegen den bisherigen Code absichern.~~ **Erledigt.** Ein
+   separates Skript hat alle 22 Teile wie das bisherige `main.py` direkt aus dem Code auf `main`
+   gebaut (ohne `model.py`): Volumen, Bounding Box und Flächenanzahl stimmen bei allen Teilen mit
+   `tests/reference.json` überein.
+4. ~~**Ersten Lauf auswerten.**~~ **Erledigt**, siehe unten: drei Fehler, als Ausnahmen eingetragen.
+5. ~~**`scripts/main.py` auf `build_parts()` umstellen.**~~ **Erledigt.** Ohne Fenster geprüft: Die neue
+   Schleife legt dieselben 14 FreeCAD-Objekte an (Name, Beschriftung, Volumen, Flächen) wie das
+   bisherige `main.py`; `check.py` besteht den Referenzvergleich. Die auskommentierten Blöcke und
+   alten Kommentarreste sind entfernt; der Besteckeinsatz wird über `GROUPS` in `main.py` zugeschaltet.
+6. ~~README ergänzen, `VORSCHLAEGE.md` Schritt 4 markieren.~~ **Erledigt.**
+
+### Erster Lauf (2026-12-11): drei Überschneidungen
+
+| Teile | Volumen | Bereich | Einschätzung | Entscheidung |
+| --- | --- | --- | --- | --- |
+| Front Rückseite × Drücker | 27,000 mm³ | x 35,5–38,5, y 12–15, z 59,9–62,9 | Der Stössel (3×3 mm) geht durch die Rückseite der Front; die Aussparung `FrontRearPushbuttonHole` ist in `front_rear.py` auskommentiert. | Fehler, `REVIEW.md` Nr. 5 |
+| Front Vorderseite × Drücker | 0,206 mm³ | x 31,6–42,4, y 2,6–3,0, z 59,9–62,9 | Sehr dünner Streifen an der Innenseite der Front: Die Aussparung in der Front ist an dieser Stelle minimal kleiner als der Drücker (vermutlich unterschiedliche Rundungen). | Fehler, `REVIEW.md` Nr. 6 |
+| Besteckträger Grundplatte × Besteckträger Hintere Seitenwand | 1075,500 mm³ | x 190,6–424,2, y 273–276, z 40–43 | Etwa die Hälfte der Verbindung (233,6 × 3 × 3 mm = 2102 mm³) überlappt: Finger und Aussparungen der beiden Teile passen an dieser Kante nicht zueinander. Der Besteckeinsatz wird in `main.py` derzeit nicht angezeigt. | Fehler, `REVIEW.md` Nr. 7 |
+
+**Entscheidung (2026-12-11):** Alle drei sind Fehler, werden aber nicht sofort korrigiert. Bis
+dahin stehen sie mit Verweis auf `REVIEW.md` in `tests/allowed_overlaps.json`; `check.py` zeigt
+sie als „ERLAUBT“ an und besteht (Exit-Code 0). Neue Überschneidungen werden damit weiterhin als
+Fehler gemeldet. Nach einer Korrektur den Eintrag entfernen; sonst meldet `check.py` ihn als veraltet.
 
 ## 6. Was die Prüfung nicht abdeckt
 

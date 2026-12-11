@@ -1,0 +1,8 @@
+[
+  {"parts": ["Front Rückseite", "Drücker"],
+   "reason": "Bekannter Fehler, noch nicht korrigiert: siehe docs/REVIEW.md Nr. 5"},
+  {"parts": ["Front Vorderseite", "Drücker"],
+   "reason": "Bekannter Fehler, noch nicht korrigiert: siehe docs/REVIEW.md Nr. 6"},
+  {"parts": ["Besteckträger Grundplatte", "Besteckträger Hintere Seitenwand"],
+   "reason": "Bekannter Fehler, noch nicht korrigiert: siehe docs/REVIEW.md Nr. 7"}
+]
