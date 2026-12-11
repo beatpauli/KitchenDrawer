@@ -65,10 +65,17 @@ Nach dem Umbenennen muss `scripts/check.py` ohne Referenzänderung bestehen.
 
 ## Git
 
-- **Kleine Änderungen** (z. B. Doku) direkt auf `main` committen.
-- **Grössere Änderungen** (Code umbauen, Dateien verschieben, neue Funktionen) auf einem eigenen
-  Branch; zusammengeführt wird per Pull Request auf GitHub.
-- Vor jedem Commit die Commit-Message vorschlagen und die Zusage abwarten.
+- **Normalfall direkt auf `main`** committen, auch bei grösseren Änderungen. Vor jedem Commit,
+  der Geometrie oder Bauteile betrifft, `scripts/check.py` laufen lassen.
+- **Nach grösseren, abgeschlossenen Änderungen ein Tag setzen**, wenn `check.py` besteht:
+  annotiert, fortlaufend nummeriert, Beschreibung deutsch (`git tag -a v0.4 -m "…"`).
+  `v1.0` erst, wenn die Schublade gebaut ist. Bisher: `v0.1` FreeCAD 0.21, `v0.2` Migration auf
+  26.3, `v0.3` Prüfskript.
+- **Branch nur für Experimente**, bei denen offen ist, ob sie funktionieren (z. B. Prototyp für den
+  Neuaufbau). Zusammenführen lokal (`git merge`), kein Pull Request, ausser er wird ausdrücklich
+  gewünscht. Auf Wunsch vorher ein Review mit `/code-review`.
+- Vor jedem Commit die Commit-Message vorschlagen und die Zusage abwarten. Tags vorschlagen und
+  Commits wie Tags nur nach Zusage pushen (Tags einzeln: `git push origin v0.4`).
 
 ## FreeCAD und Ausführung
 
