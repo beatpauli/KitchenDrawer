@@ -16,45 +16,45 @@ Ergebnis: eine Zeile pro Teil (OK / Fehler), eine Zusammenfassung und ein Exit-C
 ## Überblick
 
 ```
-drawer/modell.py      Welche Teile gehören zum Modell (eine Liste, von main.py und Prüfung genutzt)
-scripts/pruefen.py    Erzeugt alle Teile, führt die vier Prüfungen aus, meldet das Ergebnis
-tests/referenz.json   Referenzwerte pro Teil (vom Skript geschrieben, nicht von Hand)
-tests/ausnahmen.json  Erlaubte Überschneidungen mit Begründung (von Hand gepflegt)
+drawer/model.py              Welche Teile gehören zum Modell (eine Liste, von main.py und Prüfung genutzt)
+scripts/check.py             Erzeugt alle Teile, führt die vier Prüfungen aus, meldet das Ergebnis
+tests/reference.json         Referenzwerte pro Teil (vom Skript geschrieben, nicht von Hand)
+tests/allowed_overlaps.json  Erlaubte Überschneidungen mit Begründung (von Hand gepflegt)
 ```
 
-## 1. Gemeinsame Teileliste: `drawer/modell.py`
+## 1. Gemeinsame Teileliste: `drawer/model.py`
 
 Heute steht in `scripts/main.py` für jedes Teil ein eigener 8-Zeilen-Block. Würde das Prüfskript
 diese Blöcke kopieren, könnten Prüfung und Modell auseinanderlaufen. Deshalb kommt die Liste an
 eine Stelle:
 
 ```python
-TEILE = [
-    # (Gruppe,          Klasse,        Name,                          weitere Argumente)
-    ("schublade",       DrawerBody,    "Schubladenkoerper Grundplatte", ()),
-    ("schublade",       Front,         "Front Vorderseite",             ()),
+PARTS = [
+    # (Gruppe,       Klasse,             Name (Anzeige in FreeCAD),       weitere Argumente)
+    ("drawer",       DrawerBody,         "Schubladenkoerper Grundplatte", ()),
+    ("drawer",       Front,              "Front Vorderseite",             ()),
     ...
-    ("besteckeinsatz",  CutleryTrayDivider, "Bestecktraeger Unterteiler 1", (0,)),
+    ("cutlery_tray", CutleryTrayDivider, "Bestecktraeger Unterteiler 1",  (0,)),
     ...
 ]
 
-def baue_teile(gruppen=("schublade",)):
-    """Erzeugt die Teile an ihrer Endposition. Gibt eine Liste von (Gruppe, Name, Form) zurück."""
+def build_parts(groups=("drawer",)):
+    """Erzeugt die Teile an ihrer Endposition. Gibt eine Liste von (group, name, shape) zurück."""
 ```
 
-`baue_teile` macht pro Teil genau das, was heute in `main.py` steht: `draw()`, `extrude()`,
+`build_parts` macht pro Teil genau das, was heute in `main.py` steht: `draw()`, `extrude()`,
 `move_to_final_position()` auf die `Placement` anwenden. Die Namen entsprechen den heutigen
 Objektnamen in `main.py`.
 
 Zwei Gruppen:
 
-- **`schublade`**: die 14 Teile, die `main.py` heute anzeigt (Grundplatte, Front mit
+- **`drawer`**: die 14 Teile, die `main.py` heute anzeigt (Grundplatte, Front mit
   Vorder-/Rückseite, Stirnseiten und Deckel, Seiten-, Trenn- und Rückwände, Verlängerung, Drücker).
-- **`besteckeinsatz`**: die 8 Teile, die in `main.py` auskommentiert sind (Grundplatte, vier
+- **`cutlery_tray`**: die 8 Teile, die in `main.py` auskommentiert sind (Grundplatte, vier
   Seitenwände, drei Unterteiler).
 
 Die Prüfung nimmt **beide Gruppen**, damit auch der Besteckeinsatz lauffähig bleibt.
-`main.py` zeigt weiterhin nur die Gruppe `schublade` an.
+`main.py` zeigt weiterhin nur die Gruppe `drawer` an.
 
 ## 2. Die vier Prüfungen
 
@@ -93,14 +93,14 @@ Ablauf für jedes Paar von Teilen (bei 22 Teilen 231 Paare):
 3. **Meldung:** Name beider Teile, überlappendes Volumen und die Bounding Box des überlappenden
    Bereichs. Damit findet man die Stelle im Modell sofort.
 
-**Ausnahmen** (`tests/ausnahmen.json`): Manche Überschneidungen können gewollt oder bekannt sein,
+**Ausnahmen** (`tests/allowed_overlaps.json`): Manche Überschneidungen können gewollt oder bekannt sein,
 z. B. der Drücker, der in der Front sitzt, oder die Rückseite der Front, deren Drücker-Aussparung
 derzeit auskommentiert ist. Jede Ausnahme ist ein Teilepaar **mit Begründung**:
 
 ```json
 [
-  {"teile": ["Druecker", "Front Rueckseite"],
-   "grund": "Aussparung in front_rear.py auskommentiert, siehe REVIEW.md"}
+  {"parts": ["Druecker", "Front Rueckseite"],
+   "reason": "Aussparung in front_rear.py auskommentiert, siehe REVIEW.md"}
 ]
 ```
 
@@ -124,8 +124,8 @@ Bei einer Abweichung zeigt die Meldung alten und neuen Wert, z. B.
 `Front Vorderseite: Volumen 120117.213 → 119890.400 (−226.813)`.
 
 **Absichtliche Änderungen** (z. B. ein Mass in `workpiece.py` angepasst) bestätigt man mit
-`--referenz-schreiben`: Das Skript führt alle Prüfungen aus und schreibt die Referenz nur neu,
-wenn die Prüfungen 1–3 bestanden sind. Die Änderung an `tests/referenz.json` ist danach im
+`--write-reference`: Das Skript führt alle Prüfungen aus und schreibt die Referenz nur neu,
+wenn die Prüfungen 1–3 bestanden sind. Die Änderung an `tests/reference.json` ist danach im
 Git-Diff sichtbar und wird mit committet. So ist nachvollziehbar, wann sich welches Teil geändert hat.
 
 ## 3. Ausgabe
@@ -152,18 +152,18 @@ Ergebnis: 2 Fehler, 1 erlaubte Ausnahme
 
 | Weg | Befehl |
 | --- | --- |
-| PyCharm | `scripts/pruefen.py` mit dem Interpreter „Python 3.13 (FreeCAD 26.3)“ ausführen |
-| Terminal | `"C:\Program Files\FreeCAD 26.3\bin\python.exe" scripts\pruefen.py` |
-| Referenz neu schreiben | dasselbe mit `--referenz-schreiben` |
-| `freecadcmd` | `freecadcmd scripts\pruefen.py` (nur Prüfmodus) |
+| PyCharm | `scripts/check.py` mit dem Interpreter „Python 3.13 (FreeCAD 26.3)“ ausführen |
+| Terminal | `"C:\Program Files\FreeCAD 26.3\bin\python.exe" scripts\check.py` |
+| Referenz neu schreiben | dasselbe mit `--write-reference` |
+| `freecadcmd` | `freecadcmd scripts\check.py` (nur Prüfmodus) |
 
 - Kein Fenster, keine `QApplication`, kein `QT_PLUGIN_PATH`-Workaround: Das Skript importiert nur
   `FreeCAD` und `Part`. Damit ist es zugleich der erste Teil des entschiedenen Startwegs
   (Variante 1, siehe `VORSCHLAEGE.md`).
 - `freecadcmd` deutet zusätzliche Argumente als Dateien, die es öffnen soll. Deshalb läuft
-  `--referenz-schreiben` nur über `python.exe`. Ob `freecadcmd` den Exit-Code zuverlässig
+  `--write-reference` nur über `python.exe`. Ob `freecadcmd` den Exit-Code zuverlässig
   weitergibt, wird bei der Umsetzung geprüft; massgeblich ist der Weg über `python.exe`.
-- Wie die Startskripte nimmt `pruefen.py` den Projektordner selbst in `sys.path` auf; das
+- Wie die Startskripte nimmt `check.py` den Projektordner selbst in `sys.path` auf; das
   Arbeitsverzeichnis spielt keine Rolle.
 - Erwartete Laufzeit: wenige Sekunden bis etwa eine halbe Minute (die Booleschen Operationen der
   Überschneidungsprüfung sind der grösste Teil).
@@ -172,18 +172,18 @@ Ergebnis: 2 Fehler, 1 erlaubte Ausnahme
 
 Auf einem eigenen Branch.
 
-1. **`drawer/modell.py`** mit Teileliste und `baue_teile()` anlegen. Inhalt 1:1 aus `main.py`,
+1. **`drawer/model.py`** mit Teileliste und `build_parts()` anlegen. Inhalt 1:1 aus `main.py`,
    inklusive der auskommentierten Besteckeinsatz-Teile.
-2. **`scripts/pruefen.py`** mit den vier Prüfungen.
+2. **`scripts/check.py`** mit den vier Prüfungen.
 3. **Erste Referenz schreiben** und gegen den bisherigen Code absichern: Volumen und Bounding Boxes
    müssen mit den Werten übereinstimmen, die beim Umbau der Ordnerstruktur aus dem alten Code
-   ermittelt wurden. So ist sicher, dass `modell.py` das Modell exakt wie `main.py` aufbaut.
+   ermittelt wurden. So ist sicher, dass `model.py` das Modell exakt wie `main.py` aufbaut.
 4. **Ersten Lauf auswerten**: Besonders Prüfung 3 wird am heutigen Modell zum ersten Mal
    ausgeführt. Jede gefundene Überschneidung wird einzeln angeschaut und mit dir entschieden:
    Fehler (später korrigieren, bis dahin als Ausnahme mit Verweis auf `REVIEW.md`) oder gewollt
    (Ausnahme mit Begründung).
-5. **`scripts/main.py` auf `baue_teile()` umstellen**: Die 14 Blöcke werden zu einer Schleife.
-   Danach muss `pruefen.py` unverändert bestehen. Das belegt, dass `main.py` dasselbe Modell zeigt.
+5. **`scripts/main.py` auf `build_parts()` umstellen**: Die 14 Blöcke werden zu einer Schleife.
+   Danach muss `check.py` unverändert bestehen. Das belegt, dass `main.py` dasselbe Modell zeigt.
 6. README ergänzen (Abschnitt „Prüfen“), `VORSCHLAEGE.md` Schritt 4 als erledigt markieren.
 
 ## 6. Was die Prüfung nicht abdeckt

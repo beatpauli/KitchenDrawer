@@ -48,11 +48,11 @@ import Part
 T = 3                        # Materialdicke
 B, D, H = 408.3, 427, 85     # Breite, Tiefe, Höhe
 
-boden  = Part.makeBox(B, D, T)                          # flach, z = 0..3
-links  = Part.makeBox(T, D, H)                          # x = 0..3
-rechts = Part.makeBox(T, D, H, App.Vector(B - T, 0, 0))
-vorne  = Part.makeBox(B, T, H)                          # y = 0..3
-hinten = Part.makeBox(B, T, H, App.Vector(0, D - T, 0))
+bottom = Part.makeBox(B, D, T)                          # Boden, flach, z = 0..3
+left   = Part.makeBox(T, D, H)                          # linke Wand, x = 0..3
+right  = Part.makeBox(T, D, H, App.Vector(B - T, 0, 0))
+front  = Part.makeBox(B, T, H)                          # vordere Wand, y = 0..3
+back   = Part.makeBox(B, T, H, App.Vector(0, D - T, 0))
 ```
 
 Alle Platten gehen bis an die Aussenkante und **überlappen sich an den Ecken**. Diese Überlappung
@@ -62,44 +62,44 @@ ist der Bereich, in dem die Finger entstehen. Trennwand und Verlängerungen sind
 ## 3. Finger aus der Überlappung erzeugen
 
 ```python
-def fingerverbindung(a, b, finger=12):
+def finger_joint(a, b, finger_width=12):
     """Teilt die Überlappung von a und b abwechselnd auf die beiden Platten auf."""
-    ueberlappung = a.common(b)
-    if ueberlappung.Volume < 1e-6:
+    overlap = a.common(b)
+    if overlap.Volume < 1e-6:
         return a, b                       # die Platten berühren sich nicht
 
-    bb = ueberlappung.BoundBox
-    masse = [bb.XLength, bb.YLength, bb.ZLength]
-    achse = masse.index(max(masse))       # die Verbindung läuft entlang der längsten Seite
-    n = int(masse[achse] // finger)
+    bb = overlap.BoundBox
+    sizes = [bb.XLength, bb.YLength, bb.ZLength]
+    axis = sizes.index(max(sizes))        # die Verbindung läuft entlang der längsten Seite
+    n = int(sizes[axis] // finger_width)
     if n % 2 == 0:
         n -= 1                            # ungerade Anzahl → beide Enden gleich
     n = max(n, 3)
-    schritt = masse[achse] / n
+    step = sizes[axis] / n
 
-    fuer_a, fuer_b = [], []
+    keep_a, keep_b = [], []
     for i in range(n):
-        start = [bb.XMin, bb.YMin, bb.ZMin]
-        groesse = masse[:]
-        start[achse] += i * schritt
-        groesse[achse] = schritt
-        stueck = Part.makeBox(*groesse, App.Vector(*start))
-        (fuer_a if i % 2 == 0 else fuer_b).append(stueck)
+        origin = [bb.XMin, bb.YMin, bb.ZMin]
+        size = sizes[:]
+        origin[axis] += i * step
+        size[axis] = step
+        segment = Part.makeBox(*size, App.Vector(*origin))
+        (keep_a if i % 2 == 0 else keep_b).append(segment)
 
-    a = a.cut(Part.makeCompound(fuer_b))  # a behält die geraden Stücke
-    b = b.cut(Part.makeCompound(fuer_a))  # b behält die ungeraden Stücke
+    a = a.cut(Part.makeCompound(keep_b))  # a behält die geraden Stücke
+    b = b.cut(Part.makeCompound(keep_a))  # b behält die ungeraden Stücke
     return a, b
 ```
 
 Verwendung:
 
 ```python
-platten = {"Boden": boden, "Links": links, "Rechts": rechts, "Vorne": vorne, "Hinten": hinten}
-verbindungen = [("Boden", "Links"), ("Boden", "Rechts"), ("Boden", "Vorne"), ("Boden", "Hinten"),
-                ("Links", "Vorne"), ("Links", "Hinten"), ("Rechts", "Vorne"), ("Rechts", "Hinten")]
+plates = {"bottom": bottom, "left": left, "right": right, "front": front, "back": back}
+joints = [("bottom", "left"), ("bottom", "right"), ("bottom", "front"), ("bottom", "back"),
+          ("left", "front"), ("left", "back"), ("right", "front"), ("right", "back")]
 
-for name_a, name_b in verbindungen:
-    platten[name_a], platten[name_b] = fingerverbindung(platten[name_a], platten[name_b])
+for name_a, name_b in joints:
+    plates[name_a], plates[name_b] = finger_joint(plates[name_a], plates[name_b])
 ```
 
 - Kanten ohne Finger (z. B. Oberkanten) entstehen automatisch, weil sich dort nichts überlappt.
@@ -107,8 +107,8 @@ for name_a, name_b in verbindungen:
   den bereits zugeschnittenen Platten weiterrechnet, gehört er am Ende genau einer Platte.
   Kontrolle:
   ```python
-  for a, b in verbindungen:
-      assert platten[a].common(platten[b]).Volume < 1e-6, f"{a} und {b} überlappen noch"
+  for a, b in joints:
+      assert plates[a].common(plates[b]).Volume < 1e-6, f"{a} und {b} überlappen noch"
   ```
 - Abweichung zu heute: Finger werden gleichmässig verteilt (z. B. 11,8 mm statt 12 mm mit
   Reststücken). Bei Bedarf Schleife auf feste Breite + Reststücke umbauen.
@@ -119,14 +119,14 @@ Kontur flach in xy zeichnen (bestehender Code aus `FrontHandle` weiterverwendbar
 einmal aufstellen:
 
 ```python
-profil = griffmulde_profil()                 # Fläche in der xy-Ebene
-koerper = profil.extrude(App.Vector(0, 0, T))
+profile = handle_profile()                   # Griffmulde als Fläche in der xy-Ebene
+solid = profile.extrude(App.Vector(0, 0, T))
 
 # 90° um die x-Achse: aus y wird z; die Extrusion zeigt danach in Richtung -y
-lage = App.Placement(App.Vector(GRIFF_X, T, GRIFF_Z),
-                     App.Rotation(App.Vector(1, 0, 0), 90))   # Winkel in Grad!
-koerper.Placement = lage
-vorne = vorne.cut(koerper)
+placement = App.Placement(App.Vector(HANDLE_X, T, HANDLE_Z),
+                          App.Rotation(App.Vector(1, 0, 0), 90))   # Winkel in Grad!
+solid.Placement = placement
+front = front.cut(solid)
 ```
 
 Wissenswertes zu `Placement`:
@@ -139,14 +139,14 @@ Wissenswertes zu `Placement`:
 ## 5. Für den Laser wieder flach legen
 
 ```python
-def flach(platte):
-    flaeche = max(platte.Faces, key=lambda f: f.Area).copy()
-    normale = flaeche.normalAt(0, 0)
-    drehung = App.Rotation(normale, App.Vector(0, 0, 1))   # Normale → z-Achse
-    flaeche.Placement = App.Placement(App.Vector(), drehung).multiply(flaeche.Placement)
-    bb = flaeche.BoundBox
-    flaeche.translate(App.Vector(-bb.XMin, -bb.YMin, -bb.ZMin))
-    return flaeche
+def flatten(plate):
+    face = max(plate.Faces, key=lambda f: f.Area).copy()
+    normal = face.normalAt(0, 0)
+    rotation = App.Rotation(normal, App.Vector(0, 0, 1))   # Normale → z-Achse
+    face.Placement = App.Placement(App.Vector(), rotation).multiply(face.Placement)
+    bb = face.BoundBox
+    face.translate(App.Vector(-bb.XMin, -bb.YMin, -bb.ZMin))
+    return face
 ```
 
 - Danach `importDXF.export(...)` oder `importSVG.export(...)` pro Platte.
@@ -157,8 +157,8 @@ def flach(platte):
 ## 6. Anzeigen
 
 ```python
-for name, form in platten.items():
-    Part.show(form, name)        # oder: doc.addObject("Part::Feature", name).Shape = form
+for name, shape in plates.items():
+    Part.show(shape, name)       # oder: doc.addObject("Part::Feature", name).Shape = shape
 ```
 
 ## Gesamtbild
@@ -166,7 +166,7 @@ for name, form in platten.items():
 1. **Masse** als Parameter an einer Stelle
 2. **Plattenliste** mit `makeBox` an der Endposition
 3. **Ausschnitte** (Griff, Drücker) aus Profilen, die einmal aufgestellt werden
-4. **Liste der Verbindungen** → `fingerverbindung`
+4. **Liste der Verbindungen** → `finger_joint`
 5. **Anzeige** (3D, als Makro in FreeCAD) oder **Export** (flach, mit `FreeCADCmd`)
 
 ## Weitere Vereinfachungen
@@ -258,7 +258,7 @@ eine `QApplication` und das FreeCAD-Hauptfenster. Nicht offiziell vorgesehen, da
 
 **Geprüfte Alternativen:**
 1. **Ohne Fenster rechnen, Ergebnis speichern:** PyCharm mit FreeCAD-`python.exe`, nur
-   `import FreeCAD, Part`, keine GUI. Erzeugen, prüfen, DXF/SVG exportieren, `output/schublade.FCStd`
+   `import FreeCAD, Part`, keine GUI. Erzeugen, prüfen, DXF/SVG exportieren, `output/drawer.FCStd`
    speichern und in FreeCAD öffnen. Debugger bleibt, Qt-Workaround entfällt.
 2. Als Makro im laufenden FreeCAD (offiziell, stabil, sofort sichtbar; kein PyCharm-Debugger,
    Module mit `importlib.reload` neu laden).
@@ -266,7 +266,7 @@ eine `QApplication` und das FreeCAD-Hauptfenster. Nicht offiziell vorgesehen, da
 4. PyCharm-Debugger an laufendes FreeCAD anhängen (Remote-Debugging; zu aufwändig).
 
 **Entscheidung: Wir stellen auf Variante 1 um.**
-- Eine Funktion (z. B. `baue_schublade()`) liefert die Teile; das Startskript prüft, exportiert
+- Eine Funktion (`build_parts()`, siehe `PRUEFUNG.md`) liefert die Teile; das Startskript prüft, exportiert
   und speichert die `.FCStd`.
 - `main.py` bleibt bis zur Umstellung unverändert (spätestens mit dem Neuaufbau).
 - Optional später: kleines Anzeige-Makro (Variante 2) mit demselben Code zum schnellen Anschauen.
