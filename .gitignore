@@ -9,3 +9,9 @@ venv/
 # FreeCAD-Sicherungsdateien
 *.FCStd1
 *.FCBak
+
+# PyCharm-Einstellungen (rechnerspezifisch)
+.idea/
+
+# Erzeugte Dateien (DXF/SVG/FCStd)
+output/

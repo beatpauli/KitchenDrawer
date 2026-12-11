@@ -1,0 +1,272 @@
+# Vorschläge: Neuaufbau mit FreeCAD
+
+Stand: 2026-12-09. Noch nichts davon umgesetzt; die Codebeispiele sind nicht in FreeCAD getestet.
+
+## Ziel
+
+Heute wird jede Platte flach als 2D-Kontur gezeichnet, die Finger werden Kante für Kante
+ausgeschnitten (`_cut_finger`, `FIRST_PART`/`SECOND_PART`) und die Platte dann mit
+`move_to_final_position()` in ihre Lage geklappt. Vieles davon kann FreeCAD selbst:
+
+1. **Platten als Quader direkt an der Endposition** zeichnen (keine Drehung nötig).
+2. **Finger automatisch** aus der Überlappung zweier Platten erzeugen.
+3. **Lage nicht in die Form einrechnen**, sondern dem Objekt geben bzw. erst beim Export flach legen.
+4. **Laserdateien ohne Fenster** mit `FreeCADCmd` exportieren (DXF/SVG). Damit entfällt die eigene
+   `QApplication` samt `QT_PLUGIN_PATH`-Workaround.
+5. Optional: **Parameter an einer Stelle** (`dataclass` oder FreeCAD-Spreadsheet + FeaturePython).
+
+Grösster Gewinn: 1 + 3 + 4. Die Geometrie bleibt in Python, kein Wechsel zu PartDesign per Maus.
+
+## Entscheidung: LCInterlocking oder selbst schreiben?
+
+**Selbst schreiben**, LCInterlocking nur als Vorlage für den Algorithmus nutzen.
+
+- Das Addon ist für die Bedienung per Maus gebaut (Eingabepanels); die internen Funktionen sind
+  keine stabile Schnittstelle für Skripte.
+- Unter FreeCAD 1.1 RC ist ein Absturz gemeldet, vermutlich wegen fehlender PySide6-Unterstützung
+  (https://github.com/execuc/LCInterlocking/issues/75); keine Lösung gefunden. 26.3 nutzt ebenfalls PySide6.
+- Wartung unklar; zusätzliche Abhängigkeit bei jeder Migration.
+- Benötigt wird nur ein kleiner Teil (gerade Fingerverbindungen, evtl. Laserkorrektur):
+  etwa 50–100 Zeilen eigener Code.
+- Optional: Addon in 26.3 kurz ausprobieren und Ergebnis als Vergleich nutzen.
+
+## 1. Ein Koordinatensystem für alles
+
+- **x** = Breite (links → rechts)
+- **y** = Tiefe (vorne → hinten)
+- **z** = Höhe (unten → oben)
+- Nullpunkt = vordere untere linke Ecke der Schublade
+
+## 2. Platten als Quader an ihrer Endposition
+
+`Part.makeBox(dx, dy, dz, Ecke)` erzeugt einen Quader ab `Ecke`.
+
+```python
+import FreeCAD as App
+import Part
+
+T = 3                        # Materialdicke
+B, D, H = 408.3, 427, 85     # Breite, Tiefe, Höhe
+
+boden  = Part.makeBox(B, D, T)                          # flach, z = 0..3
+links  = Part.makeBox(T, D, H)                          # x = 0..3
+rechts = Part.makeBox(T, D, H, App.Vector(B - T, 0, 0))
+vorne  = Part.makeBox(B, T, H)                          # y = 0..3
+hinten = Part.makeBox(B, T, H, App.Vector(0, D - T, 0))
+```
+
+Alle Platten gehen bis an die Aussenkante und **überlappen sich an den Ecken**. Diese Überlappung
+ist der Bereich, in dem die Finger entstehen. Trennwand und Verlängerungen sind weitere
+`makeBox`-Aufrufe.
+
+## 3. Finger aus der Überlappung erzeugen
+
+```python
+def fingerverbindung(a, b, finger=12):
+    """Teilt die Überlappung von a und b abwechselnd auf die beiden Platten auf."""
+    ueberlappung = a.common(b)
+    if ueberlappung.Volume < 1e-6:
+        return a, b                       # die Platten berühren sich nicht
+
+    bb = ueberlappung.BoundBox
+    masse = [bb.XLength, bb.YLength, bb.ZLength]
+    achse = masse.index(max(masse))       # die Verbindung läuft entlang der längsten Seite
+    n = int(masse[achse] // finger)
+    if n % 2 == 0:
+        n -= 1                            # ungerade Anzahl → beide Enden gleich
+    n = max(n, 3)
+    schritt = masse[achse] / n
+
+    fuer_a, fuer_b = [], []
+    for i in range(n):
+        start = [bb.XMin, bb.YMin, bb.ZMin]
+        groesse = masse[:]
+        start[achse] += i * schritt
+        groesse[achse] = schritt
+        stueck = Part.makeBox(*groesse, App.Vector(*start))
+        (fuer_a if i % 2 == 0 else fuer_b).append(stueck)
+
+    a = a.cut(Part.makeCompound(fuer_b))  # a behält die geraden Stücke
+    b = b.cut(Part.makeCompound(fuer_a))  # b behält die ungeraden Stücke
+    return a, b
+```
+
+Verwendung:
+
+```python
+platten = {"Boden": boden, "Links": links, "Rechts": rechts, "Vorne": vorne, "Hinten": hinten}
+verbindungen = [("Boden", "Links"), ("Boden", "Rechts"), ("Boden", "Vorne"), ("Boden", "Hinten"),
+                ("Links", "Vorne"), ("Links", "Hinten"), ("Rechts", "Vorne"), ("Rechts", "Hinten")]
+
+for name_a, name_b in verbindungen:
+    platten[name_a], platten[name_b] = fingerverbindung(platten[name_a], platten[name_b])
+```
+
+- Kanten ohne Finger (z. B. Oberkanten) entstehen automatisch, weil sich dort nichts überlappt.
+- **Ecken mit drei Platten:** Der 3×3×3-mm-Würfel liegt in zwei Verbindungen. Weil die Schleife mit
+  den bereits zugeschnittenen Platten weiterrechnet, gehört er am Ende genau einer Platte.
+  Kontrolle:
+  ```python
+  for a, b in verbindungen:
+      assert platten[a].common(platten[b]).Volume < 1e-6, f"{a} und {b} überlappen noch"
+  ```
+- Abweichung zu heute: Finger werden gleichmässig verteilt (z. B. 11,8 mm statt 12 mm mit
+  Reststücken). Bei Bedarf Schleife auf feste Breite + Reststücke umbauen.
+
+## 4. Ausschnitte in senkrechten Platten (Griffmulde, Drücker)
+
+Kontur flach in xy zeichnen (bestehender Code aus `FrontHandle` weiterverwendbar), extrudieren,
+einmal aufstellen:
+
+```python
+profil = griffmulde_profil()                 # Fläche in der xy-Ebene
+koerper = profil.extrude(App.Vector(0, 0, T))
+
+# 90° um die x-Achse: aus y wird z; die Extrusion zeigt danach in Richtung -y
+lage = App.Placement(App.Vector(GRIFF_X, T, GRIFF_Z),
+                     App.Rotation(App.Vector(1, 0, 0), 90))   # Winkel in Grad!
+koerper.Placement = lage
+vorne = vorne.cut(koerper)
+```
+
+Wissenswertes zu `Placement`:
+- Ein `Placement` ist **erst Drehung um den Nullpunkt, dann Verschiebung**.
+- `App.Rotation(achse, winkel)` erwartet **Grad**; mit `Radian=` Bogenmass.
+- `p1.multiply(p2)` bedeutet: **zuerst `p2`, dann `p1`**.
+- `shape.translate(v)` / `shape.rotate(zentrum, achse, grad)` verändern die Form selbst;
+  vorher `shape.copy()`, wenn das Original noch gebraucht wird.
+
+## 5. Für den Laser wieder flach legen
+
+```python
+def flach(platte):
+    flaeche = max(platte.Faces, key=lambda f: f.Area).copy()
+    normale = flaeche.normalAt(0, 0)
+    drehung = App.Rotation(normale, App.Vector(0, 0, 1))   # Normale → z-Achse
+    flaeche.Placement = App.Placement(App.Vector(), drehung).multiply(flaeche.Placement)
+    bb = flaeche.BoundBox
+    flaeche.translate(App.Vector(-bb.XMin, -bb.YMin, -bb.ZMin))
+    return flaeche
+```
+
+- Danach `importDXF.export(...)` oder `importSVG.export(...)` pro Platte.
+- Es gibt zwei gleich grosse Hauptflächen → Kontur evtl. gespiegelt. Bei der Front mit Griffmulde
+  gezielt die Aussenseite wählen.
+- Laserkorrektur: `makeOffset2D(LASER_DURCHMESSER / 2)`.
+
+## 6. Anzeigen
+
+```python
+for name, form in platten.items():
+    Part.show(form, name)        # oder: doc.addObject("Part::Feature", name).Shape = form
+```
+
+## Gesamtbild
+
+1. **Masse** als Parameter an einer Stelle
+2. **Plattenliste** mit `makeBox` an der Endposition
+3. **Ausschnitte** (Griff, Drücker) aus Profilen, die einmal aufgestellt werden
+4. **Liste der Verbindungen** → `fingerverbindung`
+5. **Anzeige** (3D, als Makro in FreeCAD) oder **Export** (flach, mit `FreeCADCmd`)
+
+## Weitere Vereinfachungen
+
+- Abgerundete Ecken statt `_round_vertex`: `Part.makePolygon(punkte)` → `Part.Face(...)` →
+  `extrude(...)` → `solid.makeFillet(r, senkrechte_kanten)`, oder 2D:
+  `wire.makeOffset2D(r).makeOffset2D(-r)`.
+
+## Doku
+
+- FreeCAD-Wiki **„Topological data scripting“**: Grundlagen zu `Part` (Formen, `makeBox`,
+  `cut`/`fuse`/`common`, `extrude`).
+- FreeCAD-Wiki **„Placement“**: Drehung und Verschiebung.
+- In FreeCAD: `help(Part.makeBox)`, `dir(form)` in der Python-Konsole; in den Einstellungen
+  (Python / Makro) die Anzeige der ausgeführten Befehle in der Python-Konsole aktivieren, dann
+  erscheint zu jedem Mausklick der passende Python-Befehl.
+
+## Nächster Schritt (offen)
+
+Prototyp mit Boden und vier Wänden als separate Datei, ohne bestehenden Code anzufassen.
+
+---
+
+# Plan: Projektorganisation
+
+Stand: 2026-12-09. Noch nichts davon umgesetzt. Kommt **vor** dem Neuaufbau.
+
+## Was aktuell fehlt
+
+1. **Migration nicht in `main`**: `main` steht auf FreeCAD 0.21 / Python 3.8 (PySide2); die
+   Migration liegt nur in `migration/freecad-26.3` (auch auf GitHub).
+2. **Kein README**: Zweck, nötige FreeCAD-Version (26.3), Startanleitung (FreeCAD-`python.exe`,
+   Makro oder `FreeCADCmd`), was wohin erzeugt wird.
+3. **Keine Ordnerstruktur**: alle Dateien im Hauptordner (Bauteile, Einstiegsskripte,
+   Experimente, fremdes Makro gemischt).
+4. **`Clone_Convert.py` ist fremd**: Makro von „mario52“ (FreeCAD-Wiki), keine Lizenzangabe,
+   wird nirgends importiert.
+5. **Keine Prüfung**: Fehler fallen erst in der GUI auf. Ein Prüfskript für `FreeCADCmd` fehlt.
+6. **Ablage und `.gitignore`**:
+   - kein fester Ordner für DXF/SVG/FCStd (`output/` → `.gitignore`);
+   - `.idea/` im Repository; auf dem Migrationsbranch auf „Python 3.13 (FreeCAD 26.3)“ eingestellt,
+     die Black-Einstellung zeigt noch auf Python 3.8.
+7. **Notizen nur lokal**: `REVIEW.md` / `VORSCHLAEGE.md` per `.gitignore` ausgeschlossen.
+   Alternative: GitHub-Issues oder `docs/` im Repository.
+8. **Ordner `../finger_connectors`**: früher Versuch mit Fingerverbindungen (eigenes `venv`,
+   nicht in Git).
+
+## Zielstruktur
+
+```
+KitchenDrawer/
+├── README.md
+├── drawer/            # Bauteile + workpiece.py (später: Platten, Verbindungen)
+├── scripts/           # main.py, main_print.py (Einstieg: anzeigen, exportieren)
+├── docs/              # Notizen, Entscheidungen (REVIEW.md, VORSCHLAEGE.md)
+└── output/            # erzeugte DXF/SVG/FCStd → in .gitignore
+```
+
+Bestehende Dateien jetzt nur **verschieben, nicht umbenennen**; die Tippfehler
+(`pushbuttom`, `patern`) erledigen sich beim Neuaufbau.
+
+## Reihenfolge
+
+1. ~~Im Migrationsbranch die zwei Fehler aus `REVIEW.md` beheben (geteiltes `shapes`,
+   `_translate`), dann nach `main` zusammenführen.~~ **Erledigt** (PR #2 Migration, PR #3 Korrekturen).
+2. ~~README schreiben.~~ **Erledigt** (`README.md`).
+3. ~~Ordnerstruktur anlegen, Dateien verschieben, Imports und Startskripte anpassen.~~ **Erledigt:**
+   `Clone_Convert.py` gelöscht, `docs/` angelegt, `.idea/` aus dem Repository entfernt; Bauteile in
+   das Paket `drawer/` (relative Imports), Startskripte nach `scripts/` (nehmen den Projektordner
+   selbst in `sys.path` auf), `notebook.py` gelöscht, `output/` in `.gitignore`.
+   Geometrie aller 19 Teile mit `freecadcmd` gegen `main` verglichen: unverändert.
+4. Prüfskript für `FreeCADCmd` (alle Teile erzeugen, gültige Körper, keine Überlappungen).
+5. Danach Neuaufbau beginnen (Prototyp, siehe oben).
+
+## Offene Entscheidungen
+
+- ~~`Clone_Convert.py`: nach `third_party/` verschieben oder entfernen?~~ **Entschieden:** gelöscht.
+- ~~Notizen (`REVIEW.md`, `VORSCHLAEGE.md`)~~ **Entschieden:** liegen in `docs/` im Repository.
+- ~~`../finger_connectors`~~ **Entschieden:** gelöscht (unfertiger Entwurf, `venv` für FreeCAD 0.20).
+- ~~`.idea/`~~ **Entschieden:** in `.gitignore`, aus dem Repository entfernt (bleibt lokal erhalten).
+
+## Entscheidung: Startweg
+
+Stand: 2026-12-09.
+
+**Bisher:** PyCharm mit dem `python.exe` von FreeCAD 26.3. Das Skript (`main.py`) startet selbst
+eine `QApplication` und das FreeCAD-Hauptfenster. Nicht offiziell vorgesehen, daher anfällig
+(`QT_PLUGIN_PATH`-Workaround, Qt-Probleme bei Migrationen); jeder Lauf öffnet ein neues Fenster.
+
+**Geprüfte Alternativen:**
+1. **Ohne Fenster rechnen, Ergebnis speichern:** PyCharm mit FreeCAD-`python.exe`, nur
+   `import FreeCAD, Part`, keine GUI. Erzeugen, prüfen, DXF/SVG exportieren, `output/schublade.FCStd`
+   speichern und in FreeCAD öffnen. Debugger bleibt, Qt-Workaround entfällt.
+2. Als Makro im laufenden FreeCAD (offiziell, stabil, sofort sichtbar; kein PyCharm-Debugger,
+   Module mit `importlib.reload` neu laden).
+3. `freecadcmd` im Terminal (wie 1, ohne PyCharm; für Prüfskript und Export).
+4. PyCharm-Debugger an laufendes FreeCAD anhängen (Remote-Debugging; zu aufwändig).
+
+**Entscheidung: Wir stellen auf Variante 1 um.**
+- Eine Funktion (z. B. `baue_schublade()`) liefert die Teile; das Startskript prüft, exportiert
+  und speichert die `.FCStd`.
+- `main.py` bleibt bis zur Umstellung unverändert (spätestens mit dem Neuaufbau).
+- Optional später: kleines Anzeige-Makro (Variante 2) mit demselben Code zum schnellen Anschauen.
