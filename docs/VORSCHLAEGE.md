@@ -195,9 +195,11 @@ for name, shape in plates.items():
 - `drawer/flat.py`: `flatten()` wie in Abschnitt 5 und `export_flat()` (DXF über `importDXF`, SVG
   über `importSVG`). Beides funktioniert in 26.3 **ohne Fenster** (getestet; ebenso
   `TechDraw.projectToDXF/projectToSVG`).
-- `scripts/prototype.py`: Masse aus `workpiece.py` (408,3 × 427 × 85 mm, 3 mm, Finger 12 mm),
-  Platten als Tabelle `PLATES`, Verbindungen in `JOINTS`. Speichert
+- `scripts/prototype.py`: Masse aus `workpiece.py` (3 mm, Finger 12 mm), Platten als Tabelle
+  `PLATES`, Verbindungen mit Fingerbreite in `JOINTS`. Speichert
   `output/prototype/prototype.FCStd` und pro Platte eine DXF- und SVG-Datei.
+  Erste Version: vereinfachter Kasten (Boden und vier Wände, 408,3 × 427 × 85 mm); seit
+  Schritt 1 des Neuaufbaus der echte Schubladenkörper (siehe unten).
 
 **Ergebnis:**
 - Alle fünf Platten sind gültige Einzelkörper, keine Überlappungen, kein Material verloren
@@ -219,21 +221,42 @@ for name, shape in plates.items():
   nach. An einer Ecke mit drei Platten ist das unterste Endstück der Wand um die Bodendicke kürzer
   (9,50 statt 12,50 mm), weil der Eckwürfel dem Boden gehört.
 - Laufzeit etwa 4 s (Erzeugen, Prüfen, Speichern, Export).
-- Umfang: `joints.py` 125 und `flat.py` 49 Zeilen (wiederverwendbar), `prototype.py` 190 Zeilen inkl. Prüfung und Ausgabe; keine Klasse pro Platte mehr.
+
+**Schritt 1: echter Schubladenkörper (2026-12-12)**
+- Grundplatte aus vier Quadern (Streifen unter der Front, linke Verlängerung, Mittelteil, rechte
+  Verlängerung) und sieben Wände an ihren echten Positionen; 14 Verbindungen, davon mehrere
+  **T-Verbindungen** (Wände mitten auf der Grundplatte, mittlere Rückwand an Trennwand und
+  rechter Seitenwand). T-Verbindungen funktionieren ohne Sonderfall: Die Finger der Wand werden zu
+  Zapfen, die der Platte zu Schlitzen.
+- Die Lage aller acht Platten stimmt mit dem bestehenden Modell überein (Bounding Box gegen
+  `tests/reference.json`, Abweichung 0,0000 mm). Die Bauteilnamen sind dieselben wie in `PARTS`.
+- `JOINTS` hat eine Spalte für die Fingerbreite (vorerst überall 12 mm).
+- **Fehler gefunden und behoben:** An einem T-Stoss liegt unten ein Würfel in drei Platten
+  (Grundplatte, Seitenwand, Rückwand). `finger_joint` nahm ihn einer Platte weg, weil die andere
+  ihn „behalten“ sollte, obwohl diese ihn schon an die dritte abgegeben hatte. Danach gehörte er
+  niemandem: 2 × 27 mm³ fehlten (die Prüfung „kein Material verloren“ hat es gemeldet).
+  Korrektur: Eine Platte verliert ein Stück nur dort, wo die andere das Material wirklich noch hat.
+  Gegenprobe mit umgekehrter und drei zufälligen Reihenfolgen: immer gültig, nichts verloren.
+- Die Reihenfolge entscheidet nur noch über das Aussehen: Bei einem T-Stoss zweier Wände steht die
+  durchgehende Wand zuerst, sonst zerfällt ihr unterer Zapfen in Stücke von 8 und 1 mm.
+- Laufzeit etwa 8 s.
+- Umfang: `joints.py` 132 und `flat.py` 49 Zeilen (wiederverwendbar), `prototype.py` 261 Zeilen
+  inkl. Prüfung, Vergleich und Ausgabe; keine Klasse pro Platte mehr.
 
 **Noch nicht enthalten** (für den weiteren Neuaufbau):
 - `FINGER_UEBERSTAND` (Aussparungen 0,2 mm tiefer als die Materialdicke) und Laserkorrektur
   (`makeOffset2D(LASER_DURCHMESSER / 2)`).
-- Die echte Form des Schubladenkörpers (Verlängerungen links und rechts, Trennwand), Front,
-  Ausschnitte (Griffmulde, Drücker) und Besteckeinsatz.
+- Front (Schritt 2: Verbindungen zur Grundplatte und zu den Wänden, die bei y = 12 in die Rückseite
+  der Front greifen; schmale Finger an den 15-mm-Kanten), Ausschnitte (Griffmulde, Drücker) und
+  Besteckeinsatz (Schritt 3).
 - Kontrolle der DXF-Dateien im Laser-Programm und Ansicht in FreeCAD (`prototype.FCStd`).
 - Besprochen 2026-12-12, vorerst nicht umgesetzt:
   - `finger_joint` setzt achsparallele Platten voraus (Bounding Box der Überlappung). Robuster
     wäre, jedes Stück zusätzlich mit der Überlappung zuzuschneiden (`piece.common(overlap)`): Dann
     geht auch bei schrägen Platten kein Material ausserhalb der Überlappung verloren. Echte schräge
     oder gekrümmte Verbindungen bräuchten ein Koordinatensystem entlang der Kante.
-  - Fingerbreite pro Verbindung: `JOINTS` um eine Spalte erweitern (heute für alle
-    `FINGER_BREITE_BREIT`; `FINGER_BREITE_SCHMAL` wird noch nicht verwendet).
+  - ~~Fingerbreite pro Verbindung: `JOINTS` um eine Spalte erweitern.~~ **Umgesetzt** in
+    Schritt 1 (vorerst überall `FINGER_BREITE_BREIT`).
 - Entscheid, ob der Prototyp nach `main` übernommen wird (Branch zusammenführen) und wie der
   Neuaufbau mit `PARTS`/`check.py` zusammenspielt.
 

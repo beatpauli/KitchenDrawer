@@ -96,20 +96,27 @@ def finger_joint(a: Part.Shape, b: Part.Shape, finger_width: float, full_overlap
         (pieces_a if i % 2 == 0 else pieces_b).append(piece)
         start += length
 
-    # 7. Ausschneiden: Jede Platte verliert die Stücke, die die andere behält. Danach gehört jedes
-    #    Stück des Stabs genau einer Platte, die Platten greifen ineinander und überlappen nicht
-    #    mehr. Fehlt ein Stück schon (Ecke von einer früheren Verbindung weggeschnitten), wird dort
-    #    einfach nichts mehr entfernt. Alle Stücke auf einmal (als Compound) schneiden ist
-    #    schneller als einzeln. removeSplitter() fasst Teilflächen zusammen, die beim Schneiden in
-    #    derselben Ebene entstehen (sonst bestünde z. B. die Oberseite des Bodens aus vielen
-    #    Einzelflächen).
-    a = a.cut(Part.makeCompound(pieces_b)).removeSplitter()
-    b = b.cut(Part.makeCompound(pieces_a)).removeSplitter()
+    # 7. Ausschneiden: Jede Platte verliert die Stücke, die die andere behält, aber nur dort, wo
+    #    die andere das Material auch wirklich noch hat (common). Danach gehört jedes Stück des
+    #    Stabs genau einer Platte, die Platten greifen ineinander und überlappen nicht mehr.
+    #    Warum "wo die andere es noch hat": An einem T-Stoss liegt ein Würfel in drei Platten
+    #    (z. B. Grundplatte, Seitenwand, Rückwand). Hat eine frühere Verbindung ihn schon einer
+    #    dritten Platte gegeben, darf er hier nicht beiden weggenommen werden – sonst gehört er am
+    #    Ende niemandem, und es fehlt Material.
+    #    Alle Stücke auf einmal (als Compound) schneiden ist schneller als einzeln.
+    #    removeSplitter() fasst Teilflächen zusammen, die beim Schneiden in derselben Ebene
+    #    entstehen (sonst bestünde z. B. die Oberseite des Bodens aus vielen Einzelflächen).
+    kept_by_a = a.common(Part.makeCompound(pieces_a))   # was a von seinen Stücken wirklich hat
+    kept_by_b = b.common(Part.makeCompound(pieces_b))   # was b von seinen Stücken wirklich hat
+    a = a.cut(kept_by_b).removeSplitter()
+    b = b.cut(kept_by_a).removeSplitter()
     return a, b
 
 
-def join_all(plates: dict, joints: list, finger_width: float) -> dict:
-    """Wendet finger_joint() auf alle Verbindungen (Paare von Plattennamen) der Reihe nach an.
+def join_all(plates: dict, joints: list) -> dict:
+    """Wendet finger_joint() auf alle Verbindungen der Reihe nach an.
+
+    joints: Einträge (Platte a, Platte b, Fingerbreite); a und b sind Schlüssel in plates.
 
     Die Finger jeder Verbindung werden von der vollen Kante der unbeschnittenen Platten aus
     eingeteilt; die Reihenfolge ändert die Fingerbreiten deshalb nicht. Sie entscheidet nur, wem
@@ -119,7 +126,7 @@ def join_all(plates: dict, joints: list, finger_width: float) -> dict:
     """
     originals = dict(plates)
     plates = dict(plates)
-    for name_a, name_b in joints:
+    for name_a, name_b, finger_width in joints:
         full_overlap = originals[name_a].common(originals[name_b])
         plates[name_a], plates[name_b] = finger_joint(plates[name_a], plates[name_b], finger_width, full_overlap)
     return plates
