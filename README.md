@@ -96,9 +96,10 @@ Der Start wird auf einen Ablauf **ohne FreeCAD-Fenster** umgestellt:
 - Damit entfallen der `QT_PLUGIN_PATH`-Workaround und die Abhängigkeit von der Qt-Version.
 
 **Prototyp** (Branch `experiment/prototype`): `scripts/prototype.py` baut den Schubladenkörper
-(Grundplatte und sieben Wände, noch ohne Front und Besteckeinsatz) nach dem neuen Verfahren, prüft
-ihn, vergleicht die Lage der Platten mit dem bestehenden Modell und schreibt
-`output/prototype/prototype.FCStd` sowie eine DXF- und SVG-Datei pro Platte. Ohne Fenster, etwa 8 s:
+(Grundplatte und sieben Wände) und die Front (fünf Platten mit Griffmulde und Drücker-Aussparungen,
+dazu der Drücker), noch ohne Besteckeinsatz, nach dem neuen Verfahren. Es prüft das Ergebnis,
+vergleicht die Lage der Teile mit dem bestehenden Modell und schreibt
+`output/prototype/prototype.FCStd` sowie eine DXF- und SVG-Datei pro Teil. Ohne Fenster, etwa 20 s:
 
 ```
 "C:\Program Files\FreeCAD 26.3\bin\python.exe" scripts\prototype.py

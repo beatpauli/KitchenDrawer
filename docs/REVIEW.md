@@ -49,6 +49,10 @@ Front Rückseite × Drücker: 27,000 mm³ bei x 35,5–38,5, y 12–15, z 59,9�
 ragt durch die Rückseite; die Aussparung `front.InnerPushButtonCutout` ist in `front/inner_panel.py`
 auskommentiert.
 - **Fix:** Aussparung in der Rückseite der Front wieder aktivieren bzw. korrigieren.
+- **Vermutete Ursache** (gefunden im Prototyp, 2026-12-12): Das linke Schraubenloch der Aussparung
+  (Ø 4,5 mm bei x 23,75–28,25) schneidet in den Zapfen der linken Seitenwand (x 22,85–25,85). Der
+  Prototyp lässt die Schraubenlöcher deshalb vorerst weg (siehe `docs/VORSCHLAEGE.md`, Prototyp
+  Schritt 2).
 
 ### 6. Aussparung in der Front minimal zu klein für den Drücker (`front/push_button_cutout.py`, `front/push_button.py`)
 Front Vorderseite × Drücker: 0,206 mm³ bei x 31,6–42,4, y 2,6–3,0, z 59,9–62,9. Sehr dünner

@@ -243,12 +243,43 @@ for name, shape in plates.items():
 - Umfang: `joints.py` 132 und `flat.py` 49 Zeilen (wiederverwendbar), `prototype.py` 261 Zeilen
   inkl. Prüfung, Vergleich und Ausgabe; keine Klasse pro Platte mehr.
 
+**Schritt 2: Front (2026-12-12)**
+- Fünf Platten (Vorderseite, Rückseite, zwei Stirnseiten, Deckel) als Quader; 15 neue Verbindungen:
+  12 mm an den langen Kanten, 6 mm (`FINGER_BREITE_SCHMAL`) an den 98 mm hohen Kanten der
+  Stirnseiten, 3 mm an deren 15-mm-Kanten (siehe unten), dazu Seitenwände und
+  Trennwand, die bei y = 12 mit Zapfen in die Rückseite der Front greifen. Wer die Endfinger bekommt,
+  folgt dem bestehenden Code (Vorder- und Rückseite überall, Stirnseiten an ihren 15-mm-Kanten,
+  Deckel nie).
+- Ausschnitte in der Tabelle `CUTOUTS`, einmal aufgestellt und aus der fertigen Platte geschnitten:
+  Griffmulde (Kontur aus `HandleRecess`) durch Vorder- und Rückseite, Schlitz für den Drücker in der
+  Vorderseite, Loch für den Stössel in der Rückseite. Letzteres ist im bestehenden Code
+  auskommentiert (Fehler Nr. 5 in `docs/REVIEW.md`); hier ist es drin, der Drücker überschneidet
+  die Rückseite nicht mehr.
+- Der Drücker kommt vorerst unverändert aus `front.PushButton`. Seine Überschneidung mit der
+  Vorderseite (0,206 mm³, Fehler Nr. 6) ist als erlaubte Ausnahme eingetragen.
+- Alle Teile liegen wie im bestehenden Modell (Abweichung 0,0000 mm). Laufzeit etwa 18 s.
+- **Entschieden:**
+  - **Schraubenlöcher vorerst weggelassen.** Die Aussparung in der Rückseite hätte neben dem
+    Stössel-Loch zwei Schraubenlöcher (Ø 4,5 mm, 22 mm auseinander). Das linke läge bei
+    x 23,75–28,25 mm und schnitte 2,1 mm in den Zapfen der linken Seitenwand (x 22,85–25,85 mm).
+    Vermutlich wurde die Aussparung im bestehenden Code deshalb auskommentiert. Spätere Lösung
+    offen: Drücker nach rechts (`DRUECKER_X_POS` etwa 41 statt 37 mm) oder Löcher anders anordnen,
+    je nach Beschlag.
+  - **Fingerbreite 3 mm an den vier 15-mm-Kanten** (Stirnseiten gegen Grundplatte und Deckel).
+    An beiden Enden gehören je 3 mm der Vorder- und Rückseite. Mit 6 mm behielt die Stirnseite
+    zwei Finger von 1,5 mm (wie im bestehenden Modell), Grundplatte bzw. Deckel einen von 6 mm.
+    Zuerst so belassen, nach Ansicht des Ergebnisses geändert: Mit 3 mm ergibt sich
+    3 + 3 × 3 + 3 mm; die Stirnseite behält einen Finger von 3 mm in der Mitte, Grundplatte bzw.
+    Deckel zwei von 3 mm. Alle Finger an dieser Kante sind damit gleich breit.
+    Verworfene Alternativen: ein einzelner Zapfen über die freien 9 mm oder kurze Kanten nur über
+    ihre freie Länge einteilen.
+
 **Noch nicht enthalten** (für den weiteren Neuaufbau):
 - `FINGER_UEBERSTAND` (Aussparungen 0,2 mm tiefer als die Materialdicke) und Laserkorrektur
   (`makeOffset2D(LASER_DURCHMESSER / 2)`).
-- Front (Schritt 2: Verbindungen zur Grundplatte und zu den Wänden, die bei y = 12 in die Rückseite
-  der Front greifen; schmale Finger an den 15-mm-Kanten), Ausschnitte (Griffmulde, Drücker) und
-  Besteckeinsatz (Schritt 3).
+- ~~Front (Schritt 2).~~ **Umgesetzt**, siehe oben; offen bleiben die Schraubenlöcher und der
+  Drücker als eigenes Teil nach dem neuen Verfahren.
+- Besteckeinsatz (Schritt 3).
 - Kontrolle der DXF-Dateien im Laser-Programm und Ansicht in FreeCAD (`prototype.FCStd`).
 - Besprochen 2026-12-12, vorerst nicht umgesetzt:
   - `finger_joint` setzt achsparallele Platten voraus (Bounding Box der Überlappung). Robuster
