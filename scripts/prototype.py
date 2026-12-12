@@ -19,7 +19,7 @@ PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_DIR)
 
 from drawer.flat import export_flat, flatten  # noqa: E402
-from drawer.joints import VOLUME_TOL, finger_count, join_all  # noqa: E402
+from drawer.joints import VOLUME_TOL, finger_layout, join_all  # noqa: E402
 from drawer.workpiece import Workpiece  # noqa: E402
 
 OUTPUT_DIR = os.path.join(PROJECT_DIR, "output", "prototype")
@@ -60,6 +60,30 @@ JOINTS = (
 def make_boxes() -> dict:
     """Erzeugt die Platten als volle Quader (noch ohne Finger)."""
     return {key: Part.makeBox(*size, App.Vector(*corner)) for key, (_, size, corner) in PLATES.items()}
+
+
+def measure_fingers(plate: Part.Shape, full_overlap: Part.Shape) -> list:
+    """Misst die Finger, die eine Platte in einer Verbindung behalten hat: Länge jedes Fingers
+    entlang der Kante, von einem Ende zum anderen."""
+    bb = full_overlap.BoundBox
+    sizes = [bb.XLength, bb.YLength, bb.ZLength]
+    axis = sizes.index(max(sizes))
+    fingers = plate.common(full_overlap).Solids
+    fingers.sort(key=lambda solid: solid.BoundBox.getPoint(0)[axis])
+    return [[s.BoundBox.XLength, s.BoundBox.YLength, s.BoundBox.ZLength][axis] for s in fingers]
+
+
+def describe_fingers(lengths: list) -> str:
+    """Fasst Fingerlängen kurz zusammen, z. B. "5 Finger: 9.50, 12.00 × 3, 12.50"."""
+    groups = []
+    for length in lengths:
+        value = f"{length:.2f}"
+        if groups and groups[-1][0] == value:
+            groups[-1][1] += 1
+        else:
+            groups.append([value, 1])
+    text = ", ".join(value if count == 1 else f"{value} × {count}" for value, count in groups)
+    return f"{len(lengths)} Finger: {text} mm"
 
 
 def check(boxes: dict, plates: dict) -> list:
@@ -118,17 +142,21 @@ def main() -> int:
     except AttributeError:
         pass
     start = time.perf_counter()
-    print(f"Prototyp Schubladenkörper {W} × {D} × {H} mm, Material {T} mm, Finger ca. {FINGER_WIDTH} mm")
+    print(f"Prototyp Schubladenkörper {W} × {D} × {H} mm, Material {T} mm, Finger {FINGER_WIDTH} mm")
 
     boxes = make_boxes()
     plates = join_all(boxes, JOINTS, FINGER_WIDTH)
 
-    print("\nVerbindungen")
+    print("\nVerbindungen (Einteilung der vollen Kante; nachgemessen: Finger, die jede Platte behält)")
     for a, b in JOINTS:
-        bb = boxes[a].common(boxes[b]).BoundBox
+        full_overlap = boxes[a].common(boxes[b])
+        bb = full_overlap.BoundBox
         length = max(bb.XLength, bb.YLength, bb.ZLength)
-        count = finger_count(length, FINGER_WIDTH)
-        print(f"  {PLATES[a][0]} × {PLATES[b][0]}: {length:.1f} mm, {count} Stücke à {length / count:.2f} mm")
+        lengths = finger_layout(length, FINGER_WIDTH)
+        print(f"  {PLATES[a][0]} × {PLATES[b][0]}: {length:.1f} mm = {len(lengths) - 2} × {FINGER_WIDTH} mm "
+              f"+ 2 Endstücke à {lengths[0]:.2f} mm")
+        for key in (a, b):
+            print(f"      {PLATES[key][0]:<20} {describe_fingers(measure_fingers(plates[key], full_overlap))}")
 
     print("\nPlatten")
     for key, shape in plates.items():

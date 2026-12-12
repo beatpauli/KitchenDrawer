@@ -189,13 +189,13 @@ for name, shape in plates.items():
 ~~Prototyp mit Boden und vier Wänden als separate Datei, ohne bestehenden Code anzufassen.~~
 **Umgesetzt** 2026-12-12 auf dem Branch `experiment/prototype`; der bestehende Code ist unverändert.
 
-- `drawer/joints.py`: `finger_joint()` wie in Abschnitt 3, dazu `finger_count()` und `join_all()`
-  (alle Verbindungen der Reihe nach). Nach dem Schneiden `removeSplitter()`, damit keine
+- `drawer/joints.py`: `finger_joint()` wie in Abschnitt 3, aber mit fester Fingerbreite (siehe
+  unten), dazu `finger_layout()` und `join_all()` (alle Verbindungen der Reihe nach). Nach dem Schneiden `removeSplitter()`, damit keine
   überflüssigen Teilflächen bleiben.
 - `drawer/flat.py`: `flatten()` wie in Abschnitt 5 und `export_flat()` (DXF über `importDXF`, SVG
   über `importSVG`). Beides funktioniert in 26.3 **ohne Fenster** (getestet; ebenso
   `TechDraw.projectToDXF/projectToSVG`).
-- `scripts/prototype.py`: Masse aus `workpiece.py` (408,3 × 427 × 85 mm, 3 mm, Finger ca. 12 mm),
+- `scripts/prototype.py`: Masse aus `workpiece.py` (408,3 × 427 × 85 mm, 3 mm, Finger 12 mm),
   Platten als Tabelle `PLATES`, Verbindungen in `JOINTS`. Speichert
   `output/prototype/prototype.FCStd` und pro Platte eine DXF- und SVG-Datei.
 
@@ -204,10 +204,22 @@ for name, shape in plates.items():
   (Summe der Platten = Volumen des vollen Kastens), die flachen Konturen passen zu den Platten
   (Fläche × Dicke = Volumen). Gegenprobe: Fehlt eine Verbindung, meldet die Prüfung sie.
 - Die Ecken mit drei Platten lösen sich wie vorhergesagt über die Reihenfolge in `JOINTS`.
-- Fingerbreiten gleichmässig verteilt: 12,20 mm (Seiten, 35 Stücke), 12,37 mm (vorne/hinten,
-  33 Stücke), 12,14 mm (senkrechte Ecken, 7 Stücke).
+- **Fingerbreite (geändert 2026-12-12):** Die erste Version teilte jede Kante gleichmässig in eine
+  ungerade Zahl Stücke (Abschnitt 3). Das ergab bei kurzen Kanten grosse Sprünge (bis knapp
+  5/3 × w, also 20 mm bei Kanten knapp unter 60 mm). Zudem wurde die Kante aus der verbleibenden
+  Überlappung gemessen: An den senkrechten Ecken hatte der Boden schon 3 mm genommen, die Kante
+  war nur noch 82 statt 85 mm, und die Finger wurden 16,40 statt 12 mm breit.
+  **Entscheidung:** Innen Finger von genau w = 12 mm, der Rest geht zu gleichen Teilen an die
+  beiden Endstücke, die zwischen 0,5 × w und 1,5 × w lang sind (6 bis 18 mm; `finger_layout()`).
+  Eingeteilt wird immer die **volle Kante** der unbeschnittenen Platten; die Reihenfolge in
+  `JOINTS` ändert die Fingerbreiten nicht mehr (Gegenprobe mit umgekehrter Reihenfolge: OK).
+  Kanten unter 2 × w (24 mm) lösen einen Fehler aus; dort eine schmalere Breite wählen.
+- Ergebnis: Seiten 427 mm = 33 × 12 + 2 × 15,50 mm, vorne/hinten 408,3 mm = 33 × 12 + 2 × 6,15 mm,
+  senkrechte Ecken 85 mm = 5 × 12 + 2 × 12,50 mm. Das Skript misst die Finger nach dem Schneiden
+  nach. An einer Ecke mit drei Platten ist das unterste Endstück der Wand um die Bodendicke kürzer
+  (9,50 statt 12,50 mm), weil der Eckwürfel dem Boden gehört.
 - Laufzeit etwa 4 s (Erzeugen, Prüfen, Speichern, Export).
-- Umfang: `joints.py` 63 und `flat.py` 49 Zeilen (wiederverwendbar), `prototype.py` 162 Zeilen inkl. Prüfung und Ausgabe; keine Klasse pro Platte mehr.
+- Umfang: `joints.py` 125 und `flat.py` 49 Zeilen (wiederverwendbar), `prototype.py` 190 Zeilen inkl. Prüfung und Ausgabe; keine Klasse pro Platte mehr.
 
 **Noch nicht enthalten** (für den weiteren Neuaufbau):
 - `FINGER_UEBERSTAND` (Aussparungen 0,2 mm tiefer als die Materialdicke) und Laserkorrektur
