@@ -74,7 +74,8 @@ geänderte `tests/reference.json` mit committen:
 | `drawer/body/` | Teile des Schubladenkörpers (Grundplatte `BasePlate`, Seiten-, Trenn- und Rückwände) |
 | `drawer/front/` | Teile der Front, Griffmulde (`HandleRecess`), Drücker (`PushButton`) und seine Aussparungen, Muster (`Pattern`, derzeit nicht verwendet) |
 | `drawer/cutlery_tray/` | Teile des Besteckeinsatzes |
-| `scripts/` | Startskripte `main.py`, `main_print.py` und Prüfskript `check.py` (siehe oben) |
+| `drawer/joints.py`, `drawer/flat.py` | Neuaufbau (Prototyp): Fingerverbindungen aus Überlappungen, flach legen und DXF/SVG-Export |
+| `scripts/` | Startskripte `main.py`, `main_print.py`, Prüfskript `check.py` (siehe oben) und `prototype.py` (siehe unten) |
 | `tests/` | Referenzwerte und erlaubte Überschneidungen für `check.py` |
 | `docs/` | Notizen: Code-Review, Vorschläge und Entscheidungen |
 | `output/` | Erzeugte Dateien (DXF/SVG/FCStd), nicht im Repository |
@@ -93,6 +94,14 @@ Der Start wird auf einen Ablauf **ohne FreeCAD-Fenster** umgestellt:
 - Das Startskript erzeugt die Teile, prüft sie, exportiert die Laserdateien (DXF/SVG) und speichert
   das Modell als `output/schublade.FCStd`, das man in FreeCAD öffnet.
 - Damit entfallen der `QT_PLUGIN_PATH`-Workaround und die Abhängigkeit von der Qt-Version.
+
+**Prototyp** (Branch `experiment/prototype`): `scripts/prototype.py` baut den Schubladenkörper
+vereinfacht als Kasten aus Boden und vier Wänden nach dem neuen Verfahren, prüft ihn und schreibt
+`output/prototype/prototype.FCStd` sowie eine DXF- und SVG-Datei pro Platte. Ohne Fenster, etwa 4 s:
+
+```
+"C:\Program Files\FreeCAD 26.3\bin\python.exe" scripts\prototype.py
+```
 
 Details, weitere Pläne (Ordnerstruktur, Prüfskript, Neuaufbau mit automatischen
 Fingerverbindungen) und Begründungen: [`docs/VORSCHLAEGE.md`](docs/VORSCHLAEGE.md).

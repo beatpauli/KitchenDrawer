@@ -184,9 +184,46 @@ for name, shape in plates.items():
   (Python / Makro) die Anzeige der ausgeführten Befehle in der Python-Konsole aktivieren, dann
   erscheint zu jedem Mausklick der passende Python-Befehl.
 
-## Nächster Schritt (offen)
+## Prototyp
 
-Prototyp mit Boden und vier Wänden als separate Datei, ohne bestehenden Code anzufassen.
+~~Prototyp mit Boden und vier Wänden als separate Datei, ohne bestehenden Code anzufassen.~~
+**Umgesetzt** 2026-12-12 auf dem Branch `experiment/prototype`; der bestehende Code ist unverändert.
+
+- `drawer/joints.py`: `finger_joint()` wie in Abschnitt 3, dazu `finger_count()` und `join_all()`
+  (alle Verbindungen der Reihe nach). Nach dem Schneiden `removeSplitter()`, damit keine
+  überflüssigen Teilflächen bleiben.
+- `drawer/flat.py`: `flatten()` wie in Abschnitt 5 und `export_flat()` (DXF über `importDXF`, SVG
+  über `importSVG`). Beides funktioniert in 26.3 **ohne Fenster** (getestet; ebenso
+  `TechDraw.projectToDXF/projectToSVG`).
+- `scripts/prototype.py`: Masse aus `workpiece.py` (408,3 × 427 × 85 mm, 3 mm, Finger ca. 12 mm),
+  Platten als Tabelle `PLATES`, Verbindungen in `JOINTS`. Speichert
+  `output/prototype/prototype.FCStd` und pro Platte eine DXF- und SVG-Datei.
+
+**Ergebnis:**
+- Alle fünf Platten sind gültige Einzelkörper, keine Überlappungen, kein Material verloren
+  (Summe der Platten = Volumen des vollen Kastens), die flachen Konturen passen zu den Platten
+  (Fläche × Dicke = Volumen). Gegenprobe: Fehlt eine Verbindung, meldet die Prüfung sie.
+- Die Ecken mit drei Platten lösen sich wie vorhergesagt über die Reihenfolge in `JOINTS`.
+- Fingerbreiten gleichmässig verteilt: 12,20 mm (Seiten, 35 Stücke), 12,37 mm (vorne/hinten,
+  33 Stücke), 12,14 mm (senkrechte Ecken, 7 Stücke).
+- Laufzeit etwa 4 s (Erzeugen, Prüfen, Speichern, Export).
+- Umfang: `joints.py` 63 und `flat.py` 49 Zeilen (wiederverwendbar), `prototype.py` 162 Zeilen inkl. Prüfung und Ausgabe; keine Klasse pro Platte mehr.
+
+**Noch nicht enthalten** (für den weiteren Neuaufbau):
+- `FINGER_UEBERSTAND` (Aussparungen 0,2 mm tiefer als die Materialdicke) und Laserkorrektur
+  (`makeOffset2D(LASER_DURCHMESSER / 2)`).
+- Die echte Form des Schubladenkörpers (Verlängerungen links und rechts, Trennwand), Front,
+  Ausschnitte (Griffmulde, Drücker) und Besteckeinsatz.
+- Kontrolle der DXF-Dateien im Laser-Programm und Ansicht in FreeCAD (`prototype.FCStd`).
+- Besprochen 2026-12-12, vorerst nicht umgesetzt:
+  - `finger_joint` setzt achsparallele Platten voraus (Bounding Box der Überlappung). Robuster
+    wäre, jedes Stück zusätzlich mit der Überlappung zuzuschneiden (`piece.common(overlap)`): Dann
+    geht auch bei schrägen Platten kein Material ausserhalb der Überlappung verloren. Echte schräge
+    oder gekrümmte Verbindungen bräuchten ein Koordinatensystem entlang der Kante.
+  - Fingerbreite pro Verbindung: `JOINTS` um eine Spalte erweitern (heute für alle
+    `FINGER_BREITE_BREIT`; `FINGER_BREITE_SCHMAL` wird noch nicht verwendet).
+- Entscheid, ob der Prototyp nach `main` übernommen wird (Branch zusammenführen) und wie der
+  Neuaufbau mit `PARTS`/`check.py` zusammenspielt.
 
 ---
 
