@@ -22,21 +22,6 @@ class PushButton(Workpiece):
     def __init__(self, workpiece_name):
         super().__init__(workpiece_name)
 
-    def draw_outline_rect(self):
-        rect1 = Part.makePlane(self.DRUECKER_BREITE, self.DRUECKER_LAENGE, self.START_VECTOR)
-        v_rect2 = App.Vector(self.START_VECTOR.x - self.ANSCHLAG_BREITE,
-                             self.START_VECTOR.y + self.DRUECKER_LAENGE,
-                             self.START_VECTOR.z)
-        rect2 = Part.makePlane(self.ANSCHLAG_BREITE, self.ANSCHLAG_LAENGE, v_rect2)
-        v_rect3 = App.Vector(self.START_VECTOR.x + 0.5 * (self.DRUECKER_BREITE - self.STOESSEL_BREITE),
-                             self.START_VECTOR.y + self.DRUECKER_LAENGE + self.ANSCHLAG_LAENGE,
-                             self.START_VECTOR.z)
-        rect3 = Part.makePlane(self.STOESSEL_BREITE, self.STOESSEL_LAENGE, v_rect3)
-
-        outline = rect1.fuse(rect2).fuse(rect3)
-        outline.makeFillet(1, outline.Edges)
-        return outline
-
     def draw_outline(self):
         v01 = App.Vector(self.START_VECTOR.x - 0.5 * self.DRUECKER_BREITE, self.START_VECTOR.y, self.START_VECTOR.z)
         v02 = App.Vector(v01.x + self.DRUECKER_BREITE, v01.y, v01.z)
@@ -174,8 +159,3 @@ class PushButton(Workpiece):
                                              self.START_VECTOR.z + self.DRUECKER_Y_POS - 0.5 * self.MATERIALDICKE),
                                   rot)
         return new_place
-
-    def get_dimension(self) -> dict:
-        length = self.number_x * (self.Q1_AUSSEN - self.STRUKTUR_DICKE) - self.STRUKTUR_DICKE
-        width = self.number_y * (self.Q1_AUSSEN - self.STRUKTUR_DICKE) - self.STRUKTUR_DICKE
-        return {"length": length, "width": width}

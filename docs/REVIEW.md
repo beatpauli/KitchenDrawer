@@ -29,15 +29,19 @@ den Neuaufbau (2026-12-13) gibt es die meisten dieser Klassen nicht mehr; geblie
 - **Fix:** `None` als drittes Argument oder `disambig=None` als Standardwert.
 - **Behoben** in `e9089d6` (PR #3): `None` als drittes Argument. Nicht in der FreeCAD-Oberfläche getestet.
 
-### 3. `Pushbutton.get_dimension()` kann nicht funktionieren (`pushbuttom.py:183`)
+### 3. ✅ Erledigt: `Pushbutton.get_dimension()` kann nicht funktionieren (`pushbuttom.py:183`)
 Aus `FrontPatern` kopiert; verwendet `number_x`, `Q1_AUSSEN`, `STRUKTUR_DICKE`, die es in
 `Pushbutton` nicht gibt → `AttributeError`.
 - **Fix:** Methode löschen.
+- **Erledigt** (2026-12-13): Dieselbe kaputte Kopie steckte auch in `PushButtonCutout` und
+  `HandleRecess`. Alle drei entfernt (`drawer/front/`); keine wurde aufgerufen.
 
-### 4. Ergebnis von `makeFillet` geht verloren (`pushbuttom.py:37`)
+### 4. ✅ Erledigt: Ergebnis von `makeFillet` geht verloren (`pushbuttom.py:37`)
 `outline.makeFillet(1, outline.Edges)` gibt eine neue Form zurück, die nicht gespeichert wird.
 `draw_outline_rect` wird derzeit nicht aufgerufen.
 - **Fix:** `outline = outline.makeFillet(...)` oder Methode entfernen.
+- **Erledigt** (2026-12-13): `draw_outline_rect` entfernt; der Drücker wird mit `draw_outline`
+  gezeichnet.
 
 ### Von `scripts/check.py` gefundene Überschneidungen (2026-12-11)
 
@@ -103,7 +107,7 @@ Schlitz. Im bestehenden Modell wirkungslos, weil das Muster dort auskommentiert 
   Loch gleich (868 Löcher, 11 283,2 mm²), die Bilder in `MUSTER.md` byteweise. Dabei entfernt:
   `draw_cutout`, seit der Umstellung unbenutzt (den Schlitz erzeugt `push_button_slot`).
 
-### 9. `check.py` besteht auf `main` (`v0.4`) nicht: Bauteilnamen geändert, Referenz nicht
+### 9. ✅ Erledigt: `check.py` besteht auf `main` (`v0.4`) nicht: Bauteilnamen geändert, Referenz nicht
 Gefunden 2026-12-13 bei der Umstellung. Beim Umbenennen der Klassen (Commit `b3e3162`, Tag `v0.4`)
 wurden in `PARTS` auch Bauteilnamen kleingeschrieben („Schubladenkörper Rechte Seitenwand“ →
 „Schubladenkörper rechte Seitenwand“, ebenso bei weiteren Wänden des Körpers und des
@@ -114,6 +118,7 @@ Schreibweise. `check.py` meldet deshalb auf `main` zehn „neue Teile“, neun f
 - **Erledigt** mit der Umstellung: Das neue Modell übernimmt die kleingeschriebenen Namen; die
   Referenz wird neu geschrieben. Auf `main` selbst bleibt der Fehler, bis der Branch
   `experiment/prototype` zusammengeführt ist.
+- **Auch auf `main` erledigt** seit dem Zusammenführen (Tag `v0.5`): `check.py` besteht.
 
 ## Hinweise zur Migration
 

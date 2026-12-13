@@ -74,8 +74,3 @@ class PushButtonCutout(Workpiece):
         rot = App.Rotation(App.Vector(0, 0, 1), Radian=angle)
         new_place = App.Placement(self.START_VECTOR, rot)
         return new_place
-
-    def get_dimension(self) -> dict:
-        length = self.number_x * (self.Q1_AUSSEN - self.STRUKTUR_DICKE) - self.STRUKTUR_DICKE
-        width = self.number_y * (self.Q1_AUSSEN - self.STRUKTUR_DICKE) - self.STRUKTUR_DICKE
-        return {"length": length, "width": width}
