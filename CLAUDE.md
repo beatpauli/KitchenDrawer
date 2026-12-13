@@ -11,7 +11,7 @@ nie ohne ausdrückliche Zusage committen oder pushen, keine Co-Authored-By-Zeile
   die der Nutzer sieht (Ausgaben von Skripten, Bauteilnamen in FreeCAD wie „Front Vorderseite“).
 - **Begriffe:** Eine **Baugruppe** (z. B. Besteckeinsatz, `group`) besteht aus **Bauteilen**
   (z. B. Unterteiler 1, `part`). Im Code englisch, in Texten deutsch.
-- **Datenlisten im Code wie eine Tabelle ausrichten** (z. B. `PARTS` in `drawer/model.py`): ein
+- **Datenlisten im Code wie eine Tabelle ausrichten** (z. B. `PLATES` in `drawer/model.py`): ein
   Eintrag pro Zeile, gleiche Informationen untereinander, Kopfzeile als Kommentar.
 - Bestehende deutsche Bezeichner (z. B. `MATERIALDICKE`, `FRONT_BREITE` in `drawer/workpiece.py`)
   nicht nebenbei umbenennen. Sie werden beim Neuaufbau ersetzt oder in einem eigenen, abgesprochenen
@@ -19,7 +19,9 @@ nie ohne ausdrückliche Zusage committen oder pushen, keine Co-Authored-By-Zeile
 
 ## Namensschema für Bauteil-Klassen
 
-Entschieden und umgesetzt 2026-12-11. Neue Klassen folgen diesem Schema.
+Entschieden und umgesetzt 2026-12-11. Neue Klassen folgen diesem Schema. Seit der Umstellung auf
+den Neuaufbau (2026-12-13) sind die Platten Einträge in Tabellen (`PLATES` in `drawer/model.py`)
+statt Klassen; geblieben sind `front.HandleRecess`, `front.PushButtonCutout` und `front.PushButton`.
 
 - **Kein Präfix pro Baugruppe im Klassennamen** (nicht `CutleryTrayBasePlate`). Stattdessen ein
   Unterpaket pro Baugruppe in `drawer/`; der Ordner liefert den Zusammenhang:
@@ -86,7 +88,7 @@ Nach dem Umbenennen bestand `scripts/check.py` ohne Referenzänderung.
   (`tests/reference.json`) nur nach Zusage neu schreiben (`--write-reference`).
 - In Hauptskripten `import FreeCAD` vor allen anderen Imports: FreeCAD 26.3 entfernt beim Import
   vorher importierte Module (z. B. `time`) aus dem Namensraum des Hauptskripts.
-- Teile, die zum Modell gehören, stehen nur in `drawer/model.py` (`PARTS`).
+- Teile, die zum Modell gehören, stehen nur in `drawer/model.py` (`PLATES`, `OTHER_PARTS`, `JOINTS`).
 - Bauteilnamen mit echten Umlauten schreiben (ä, ö, ü), nicht ae/oe/ue: In FreeCAD 26.3 getestet
   (Name, Beschriftung, Speichern/Öffnen). Beim Anlegen von Objekten zusätzlich `Label` setzen,
   sonst zeigt FreeCAD Leerzeichen als `_`.
@@ -95,8 +97,9 @@ Nach dem Umbenennen bestand `scripts/check.py` ohne Referenzänderung.
 
 ## Projektstruktur und Doku
 
-- `drawer/`: Bauteile (Paket, relative Imports), ein Unterpaket pro Baugruppe (`body/`, `front/`,
-  `cutlery_tray/`); `workpiece.py` und `model.py` direkt in `drawer/`. `scripts/`: Startskripte (nehmen den
+- `drawer/`: das Modell (Paket, relative Imports): `model.py` (Tabellen), `joints.py`, `flat.py`,
+  `front_pattern.py`, `workpiece.py` (Masse); Klassen, die nicht aus Quadern bestehen, im Unterpaket
+  ihrer Baugruppe (bisher nur `front/`). `scripts/`: Startskripte (nehmen den
   Projektordner selbst in `sys.path` auf). `docs/`: Notizen. `output/`: erzeugte Dateien, nicht im
   Repository.
 - Entscheidungen und Pläne in `docs/VORSCHLAEGE.md` festhalten, Review-Befunde in `docs/REVIEW.md`,

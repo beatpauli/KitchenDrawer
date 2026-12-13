@@ -369,7 +369,8 @@ for name, shape in plates.items():
 - ~~Front (Schritt 2).~~ **Umgesetzt**, siehe oben; offen bleiben die Schraubenlöcher und der
   Drücker als eigenes Teil nach dem neuen Verfahren.
 - ~~Besteckeinsatz (Schritt 3).~~ **Umgesetzt**, siehe oben.
-- Kontrolle der DXF-Dateien im Laser-Programm und Ansicht in FreeCAD (`prototype.FCStd`).
+- Kontrolle der DXF-Dateien im Laser-Programm und Ansicht in FreeCAD (seit der Umstellung
+  `output/export/kitchen_drawer.FCStd`).
 - Besprochen 2026-12-12, vorerst nicht umgesetzt:
   - `finger_joint` setzt achsparallele Platten voraus (Bounding Box der Überlappung). Robuster
     wäre, jedes Stück zusätzlich mit der Überlappung zuzuschneiden (`piece.common(overlap)`): Dann
@@ -377,8 +378,35 @@ for name, shape in plates.items():
     oder gekrümmte Verbindungen bräuchten ein Koordinatensystem entlang der Kante.
   - ~~Fingerbreite pro Verbindung: `JOINTS` um eine Spalte erweitern.~~ **Umgesetzt** in
     Schritt 1 (vorerst überall `FINGER_BREITE_BREIT`).
-- Entscheid, ob der Prototyp nach `main` übernommen wird (Branch zusammenführen) und wie der
-  Neuaufbau mit `PARTS`/`check.py` zusammenspielt.
+- Entscheid, ob der Prototyp nach `main` übernommen wird (Branch zusammenführen).
+- ~~Wie der Neuaufbau mit `PARTS`/`check.py` zusammenspielt.~~ **Umgesetzt** (Schritt 4, siehe unten).
+
+**Schritt 4: Umstellung (2026-12-13)**
+- **`drawer/model.py`** ist jetzt das Modell: Masse, `PLATES`, `CUTOUTS`, `JOINTS`, Muster und
+  `build_model()` aus dem Prototyp. `PARTS` und `build_part()` (eine Klasse pro Bauteil) sind
+  ersetzt; `build_parts(groups, pattern)` liefert weiterhin `(Baugruppe, Bauteilname, Form)` für
+  `main.py`.
+- **Drei Baugruppen** wie im Prototyp und wie die Unterpakete des Namensschemas: `body`
+  („Schubladenkörper“), `front` („Front“, mit Drücker) und `cutlery_tray` („Besteckeinsatz“).
+  Bisher waren es zwei („Schublade“, „Besteckeinsatz“). `main.py` zeigt standardmässig Körper und
+  Front; neu schneidet `PATTERN = True` das Muster aus.
+- **`scripts/check.py`** erzeugt das Modell gemeinsam statt Teil für Teil (die Finger entstehen aus
+  den Überlappungen, ein Teil allein lässt sich nicht mehr erzeugen). Neu aus dem Prototyp: flache
+  Kontur pro Teil (in Prüfung 2) und Prüfung 5 (kein Material verloren, jede Verbindung hat Finger).
+  Dauer etwa 17 s statt 55 s.
+- **`scripts/export.py`** (bisher `scripts/prototype.py`): Fingertabelle, `output/export/
+  kitchen_drawer.FCStd` und DXF/SVG pro Teil, mit `--pattern` auch das Muster. Prüfung und
+  Lagevergleich sind in `check.py` aufgegangen.
+- **Entfernt:** die Bauteil-Klassen in `drawer/body/`, `drawer/cutlery_tray/` und in `drawer/front/`
+  (`OuterPanel`, `InnerPanel`, `LeftEnd`, `RightEnd`, `Cover`, `InnerPushButtonCutout`, `Pattern`)
+  sowie `scripts/main_print.py` (zeigte nur `OuterPanel`). Geblieben sind `HandleRecess`,
+  `PushButtonCutout` (Konturen) und `PushButton` (Drücker) und `workpiece.py` (Masse).
+- **Bauteilnamen:** die kleingeschriebenen aus `PARTS` (z. B. „Schubladenkörper rechte Seitenwand“),
+  siehe `REVIEW.md` Nr. 9.
+- **Kontrolle:** Alle 22 Teile liegen genau wie im bisherigen Modell (Lage 0,0000 mm); Volumen und
+  Flächenanzahl ändern sich durch die neuen Finger. Die Bilder in `docs/images/pattern/` bleiben
+  byteweise gleich. `tests/allowed_overlaps.json` enthält nur noch Fehler Nr. 6; Nr. 5 und 7
+  treten nicht mehr auf.
 
 ---
 
@@ -438,8 +466,10 @@ dem Namensschema erledigt, siehe Schritt 5.)*
 5. ~~Bauteil-Klassen nach dem Namensschema umbenennen (Unterpakete `body/`, `front/`,
    `cutlery_tray/`, englische Namen ohne Präfix; Schema und Zuordnung in `CLAUDE.md`).~~
    **Umgesetzt** (2026-12-11, direkt auf `main`); `scripts/check.py` besteht ohne
-   Referenzänderung.
-6. Danach Neuaufbau beginnen (Prototyp, siehe oben).
+   Referenzänderung. *(Nachtrag 2026-12-13: trifft nicht zu, die Bauteilnamen wurden dabei
+   kleingeschrieben, siehe `REVIEW.md` Nr. 9.)*
+6. ~~Danach Neuaufbau beginnen (Prototyp, siehe oben).~~ **Umgesetzt** (Prototyp Schritte 1–3,
+   Umstellung 2026-12-13, siehe oben).
 
 ## Offene Entscheidungen
 
@@ -468,5 +498,7 @@ eine `QApplication` und das FreeCAD-Hauptfenster. Nicht offiziell vorgesehen, da
 **Entscheidung: Wir stellen auf Variante 1 um.**
 - Eine Funktion (`build_parts()`, siehe `PRUEFUNG.md`) liefert die Teile; das Startskript prüft, exportiert
   und speichert die `.FCStd`.
-- `main.py` bleibt bis zur Umstellung unverändert (spätestens mit dem Neuaufbau).
+- `main.py` bleibt bis zur Umstellung unverändert (spätestens mit dem Neuaufbau). *(2026-12-13:
+  `main.py` zeigt weiterhin ein Fenster; erzeugen, prüfen und exportieren geht ohne Fenster mit
+  `check.py` und `export.py`.)*
 - Optional später: kleines Anzeige-Makro (Variante 2) mit demselben Code zum schnellen Anschauen.

@@ -1,10 +1,12 @@
 """Prüft das Modell ohne FreeCAD-Fenster.
 
-Vier Prüfungen (Details in docs/PRUEFUNG.md):
-  1. Erzeugung: jedes Teil lässt sich erzeugen
-  2. Gültiger Körper: gültig, ein Stück, Volumen > 0, Dicke = Materialdicke
+Prüfungen (Details in docs/PRUEFUNG.md):
+  1. Erzeugung: das Modell lässt sich erzeugen (drawer/model.py)
+  2. Gültiger Körper: gültig, ein Stück, Volumen > 0, Dicke = Materialdicke, flache Kontur für den
+     Laser passt zum Teil
   3. Keine Überschneidungen zwischen den Teilen (ausser erlaubten, tests/allowed_overlaps.json)
   4. Vergleich mit der Referenz (tests/reference.json)
+  5. Verbindungen: kein Material verloren oder doppelt, jede Verbindung berührt sich
 
 Aufruf:
   python.exe scripts/check.py                    prüfen
@@ -26,8 +28,8 @@ from itertools import combinations
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_DIR)
 
-from drawer.model import ALL_GROUPS, PARTS, build_part  # noqa: E402
-from drawer.workpiece import Workpiece  # noqa: E402
+from drawer.flat import flatten  # noqa: E402
+from drawer.model import JOINTS, NAMES, T, build_model  # noqa: E402
 
 REFERENCE_FILE = os.path.join(PROJECT_DIR, "tests", "reference.json")
 ALLOWED_OVERLAPS_FILE = os.path.join(PROJECT_DIR, "tests", "allowed_overlaps.json")
@@ -62,19 +64,16 @@ def load_json(path, default):
 # ---------------------------------------------------------------------------------------------------
 # Prüfung 1: Erzeugung
 # ---------------------------------------------------------------------------------------------------
-def build_all():
-    """Erzeugt alle Teile einzeln. Gibt (shapes, errors) zurück: {name: shape}, {name: [Meldungen]}."""
-    shapes, errors = {}, {}
-    for spec in PARTS:
-        if spec.group not in ALL_GROUPS:
-            continue
-        try:
-            shapes[spec.part_name] = build_part(spec)
-        except Exception as exc:  # jedes Teil einzeln, damit ein Fehler keine anderen verdeckt
-            frame = traceback.extract_tb(exc.__traceback__)[-1]
-            location = "%s:%d" % (os.path.relpath(frame.filename, PROJECT_DIR), frame.lineno)
-            errors[spec.part_name] = ["Erzeugung fehlgeschlagen: %s: %s (%s)" % (type(exc).__name__, exc, location)]
-    return shapes, errors
+def build():
+    """Erzeugt das Modell. Gibt (model, Fehlermeldung) zurück; bei einem Fehler ist model None.
+    Die Teile entstehen gemeinsam (Finger aus den Überlappungen), deshalb verhindert ein Fehler
+    alle Teile."""
+    try:
+        return build_model(), None
+    except Exception as exc:
+        frame = traceback.extract_tb(exc.__traceback__)[-1]
+        location = "%s:%d" % (os.path.relpath(frame.filename, PROJECT_DIR), frame.lineno)
+        return None, "Erzeugung fehlgeschlagen: %s: %s (%s)" % (type(exc).__name__, exc, location)
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -93,8 +92,12 @@ def check_solid(shape):
         problems.append("Volumen %.3f mm³" % shape.Volume)
     bb = shape.BoundBox
     thickness = min(bb.XLength, bb.YLength, bb.ZLength)
-    if abs(thickness - Workpiece.MATERIALDICKE) > COORD_TOL:
-        problems.append("Dicke %.3f mm statt %s mm" % (thickness, Workpiece.MATERIALDICKE))
+    if abs(thickness - T) > COORD_TOL:
+        problems.append("Dicke %.3f mm statt %s mm" % (thickness, T))
+    elif not problems:
+        face = flatten(shape)
+        if face.BoundBox.ZLength > COORD_TOL or abs(face.Area * T - shape.Volume) > VOLUME_ABS_TOL:
+            problems.append("flache Kontur für den Laser passt nicht zum Teil (Fläche × Dicke ≠ Volumen)")
     return problems
 
 
@@ -173,6 +176,29 @@ def write_reference(measurements):
 
 
 # ---------------------------------------------------------------------------------------------------
+# Prüfung 5: Verbindungen
+# ---------------------------------------------------------------------------------------------------
+def check_joints(model, allowed_volume):
+    """Gibt eine Liste von Fehlermeldungen zurück (leer = in Ordnung).
+
+    - Kein Material verloren oder doppelt: Die Summe der fertigen Teile entspricht dem Volumen aller
+      Teile vor dem Verbinden, vereinigt (abzüglich Muster; erlaubte Überschneidungen zählen in der
+      Summe doppelt und werden abgezogen).
+    - Jede Verbindung in JOINTS hat Finger: Die Teile vor dem Verbinden überlappen sich.
+    """
+    errors = []
+    blanks = list(model.blanks.values())
+    expected = blanks[0].fuse(blanks[1:]).Volume - model.pattern_volume
+    total = sum(shape.Volume for shape in model.parts.values()) - allowed_volume
+    if abs(total - expected) > VOLUME_ABS_TOL:
+        errors.append("Volumen: Summe der Teile %.3f mm³, alle Teile vereinigt %.3f mm³" % (total, expected))
+    for a, b, _ in JOINTS:
+        if model.blanks[a].common(model.blanks[b]).Volume < OVERLAP_VOLUME_TOL:
+            errors.append("%s und %s berühren sich nicht (Verbindung ohne Finger)" % (NAMES[a], NAMES[b]))
+    return errors
+
+
+# ---------------------------------------------------------------------------------------------------
 # Ablauf
 # ---------------------------------------------------------------------------------------------------
 def main(argv):
@@ -186,11 +212,16 @@ def main(argv):
         pass  # z. B. unter freecadcmd, dessen Ausgabeobjekt das nicht kann
 
     start = time.time()
-    part_names = [spec.part_name for spec in PARTS if spec.group in ALL_GROUPS]
+    part_names = list(NAMES.values())
     print("Prüfung KitchenDrawer – %d Teile (FreeCAD %s)\n" % (len(part_names), ".".join(App.Version()[:3])))
 
     # Prüfungen 1 und 2
-    shapes, errors = build_all()
+    model, build_error = build()
+    if model is None:
+        print("FEHLER  %s" % build_error)
+        return 1
+    shapes = {NAMES[key]: shape for key, shape in model.parts.items()}
+    errors = {}
     for name, shape in shapes.items():
         problems = check_solid(shape)
         if problems:
@@ -251,10 +282,20 @@ def main(argv):
     if not overlaps and not stale:
         print("  keine")
 
+    # Prüfung 5
+    allowed_volume = sum(volume for name_a, name_b, volume, _ in overlaps
+                         if allowed_overlap_reason(allowed, name_a, name_b) is not None)
+    joint_errors = check_joints(model, allowed_volume)
+    print("\nVerbindungen (%d)" % len(JOINTS))
+    for message in joint_errors:
+        print("  FEHLER  %s" % message)
+    if not joint_errors:
+        print("  OK      kein Material verloren oder doppelt, alle Verbindungen berühren sich")
+
     for message in general_errors:
         print("\nFEHLER  %s" % message)
 
-    error_count = len(errors) + overlap_errors + len(general_errors)
+    error_count = len(errors) + overlap_errors + len(joint_errors) + len(general_errors)
     print("\nErgebnis: %d Fehler, %d erlaubte Ausnahme(n), %d Hinweis(e)"
           % (error_count, allowed_hits, len(stale)))
     print("Dauer: %.1f s (Erzeugung %.1f s, Überschneidungen %.1f s)"

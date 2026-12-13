@@ -2,7 +2,7 @@
 
 Wie das Muster auf der Vorderseite der Front entsteht. Der Code steht in
 [`drawer/front_pattern.py`](../drawer/front_pattern.py) (`FrontPattern`); wo das Muster auf der
-Front liegt, legt `pattern_holes()` in [`scripts/prototype.py`](../scripts/prototype.py) fest.
+Front liegt, legt `pattern_holes()` in [`drawer/model.py`](../drawer/model.py) fest.
 
 Die Bilder erzeugt [`scripts/pattern_steps.py`](../scripts/pattern_steps.py) mit denselben Methoden.
 Nach jeder Änderung am Muster neu erzeugen:
@@ -109,7 +109,7 @@ an der Randlinie 15 × 29,5 + 2,5 = 445 mm breit und 91 mm hoch.
 
 Löcher gibt es nur innerhalb der Randlinie (440 × 86 mm) und nicht im Rand um Griffmulde und Drücker
 (gestrichelt). Wo ein solcher Rand ein Loch anschneidet, bleibt der Teil ausserhalb stehen; Reste unter
-0,5 mm² fallen weg. Den Rand um den Drücker verschiebt der Prototyp um 5 mm nach links, weil er im
+0,5 mm² fallen weg. Den Rand um den Drücker verschiebt das Modell um 5 mm nach links, weil er im
 bestehenden Code nicht zentriert ist (Fehler Nr. 8 in [`REVIEW.md`](REVIEW.md)).
 
 ### 12. Auf der Vorderseite der Front
@@ -118,4 +118,4 @@ bestehenden Code nicht zentriert ist (Fehler Nr. 8 in [`REVIEW.md`](REVIEW.md)).
 
 Das Muster liegt mittig auf der Vorderseite (454 × 98 mm), mit Griffmulde und Schlitz für den Drücker.
 Ausgeschnitten wird es erst nach den Fingerverbindungen, als letzter Schritt (Option `--pattern` von
-`scripts/prototype.py`).
+`scripts/export.py`, `PATTERN` in `scripts/main.py`).

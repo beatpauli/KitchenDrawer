@@ -5,6 +5,10 @@ Stand: 2026-12-11. **Umgesetzt** (`scripts/check.py`, `drawer/model.py`). Der er
 Schritt 4 des Plans in
 [`VORSCHLAEGE.md`](VORSCHLAEGE.md).
 
+**2026-12-13: auf den Neuaufbau umgestellt.** Die Abschnitte 1–5 beschreiben die erste Umsetzung mit
+einer Klasse pro Bauteil (`PARTS`). Was sich mit der Umstellung geändert hat, steht in
+[Abschnitt 7](#7-umstellung-auf-den-neuaufbau-2026-12-13).
+
 ## Zweck
 
 Ein Skript erzeugt das ganze Modell **ohne FreeCAD-Fenster** und prüft automatisch, ob es stimmt.
@@ -235,10 +239,38 @@ Fehler gemeldet. Nach einer Korrektur den Eintrag entfernen; sonst meldet `check
 - **Lücken:** Prüfung 3 findet Teile, die ineinander ragen, aber nicht Finger, die ihre Aussparung
   nicht ganz ausfüllen. Ein solcher Fehler zeigt sich nur, wenn er die Referenzwerte verändert.
   Eine Lückenprüfung (Berührfläche je Verbindung) wäre eine mögliche Erweiterung.
-- **Lasertauglichkeit:** Spiel der Finger, Laserdurchmesser und die flachen Konturen für den
-  Export werden nicht geprüft. Das kommt erst mit dem Export (Variante 1) dazu.
+- **Lasertauglichkeit:** Spiel der Finger und Laserdurchmesser werden nicht geprüft. Die flachen
+  Konturen für den Export prüft seit der Umstellung Prüfung 2 (Abschnitt 7).
 - **Aussehen:** Ob das Modell so aussieht wie gewünscht, sagt nur der Blick in FreeCAD. Die
   Prüfung stellt sicher, dass es sich nicht **unbemerkt** verändert.
 - **Anderes FreeCAD:** Nach einer FreeCAD-Migration können sich Werte minimal verschieben. Liegen
   sie ausserhalb der Toleranz, zeigt die Prüfung das an; dann entscheidet man, ob die Referenz neu
   geschrieben wird.
+
+## 7. Umstellung auf den Neuaufbau (2026-12-13)
+
+Das Modell entsteht nicht mehr Teil für Teil aus Klassen, sondern aus Tabellen in `drawer/model.py`
+(`PLATES`, `CUTOUTS`, `JOINTS`): Platten als Quader, die Finger aus den Überlappungen. Für die
+Prüfung heisst das:
+
+- **Prüfung 1** erzeugt das ganze Modell auf einmal (`build_model()`). Ein Teil allein lässt sich
+  nicht mehr erzeugen, weil seine Finger von den Nachbarn abhängen. Bricht die Erzeugung ab, meldet
+  `check.py` den Fehler mit Stelle im Code und bricht ab.
+- **Prüfung 2** prüft zusätzlich die flache Kontur für den Laser: Das Teil flach gelegt
+  (`drawer/flat.py`) ergibt eine ebene Fläche, und Fläche × Materialdicke = Volumen.
+- **Prüfung 3 und 4** wie bisher. In `tests/allowed_overlaps.json` steht nur noch Fehler Nr. 6
+  (Front Vorderseite × Drücker); Nr. 5 und 7 treten im neuen Modell nicht auf.
+- **Prüfung 5 (neu, aus dem Prototyp): Verbindungen.**
+  - Kein Material verloren oder doppelt: Die Summe der fertigen Teile entspricht dem Volumen aller
+    Teile vor dem Verbinden, vereinigt (erlaubte Überschneidungen zählen in der Summe doppelt und
+    werden abgezogen).
+  - Jede Verbindung in `JOINTS` hat Finger: Die Teile vor dem Verbinden überlappen sich. Eine
+    Verbindung zwischen Platten, die sich nicht berühren, wäre ein Tippfehler in `JOINTS`.
+- **Referenz:** neu geschrieben, weil sich mit den neuen Fingern Volumen und Flächenanzahl ändern.
+  Vorher kontrolliert: Die Lage (Bounding Box) aller 22 Teile stimmt mit der alten Referenz
+  überein (Abweichung 0,0000 mm). Die Bauteilnamen sind die kleingeschriebenen aus `PARTS`
+  (siehe `REVIEW.md` Nr. 9).
+- **Das Muster** prüft `check.py` nicht (es würde die Prüfung um etwa 65 s verlängern). Beim
+  Schneiden kontrolliert `build_model(pattern=True)` selbst, dass genau die Fläche der Löcher
+  entfernt wird; sonst bricht es ab (z. B. wenn Löcher in einen anderen Ausschnitt schneiden).
+- **Dauer:** etwa 17 s (Erzeugung 11 s, Überschneidungen 5 s) statt 55 s.

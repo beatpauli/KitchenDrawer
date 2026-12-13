@@ -4,7 +4,9 @@ Stand: 2026-12-09, Commit `8ad015f`. Nur durch Lesen geprüft, nicht in FreeCAD 
 Fehler 1 und 2 sind behoben (Commit `e9089d6`, PR #3); der Rest ist noch offen.
 `Clone_Convert.py` wurde inzwischen gelöscht; die Punkte dazu sind damit erledigt.
 Fehler 1–4 und die übrigen Abschnitte verwenden die damaligen Klassen- und Dateinamen; seit der
-Umbenennung (2026-12-11) gelten die neuen Namen, Zuordnung in `CLAUDE.md`.
+Umbenennung (2026-12-11) gelten die neuen Namen, Zuordnung in `CLAUDE.md`. Seit der Umstellung auf
+den Neuaufbau (2026-12-13) gibt es die meisten dieser Klassen nicht mehr; geblieben sind
+`front.HandleRecess`, `front.PushButtonCutout` und `front.PushButton`.
 
 ## Fehler
 
@@ -44,7 +46,7 @@ werden aber **noch nicht korrigiert**. Bis dahin stehen sie in `tests/allowed_ov
 die Prüfung neue Fehler zuverlässig meldet; `check.py` zeigt sie weiterhin als „ERLAUBT“ an. Nach
 der Korrektur den Eintrag dort entfernen (sonst meldet `check.py` ihn als veraltet).
 
-### 5. Drücker geht durch die Rückseite der Front (`front/inner_panel.py`)
+### 5. ✅ Durch den Neuaufbau erledigt: Drücker geht durch die Rückseite der Front (`front/inner_panel.py`)
 Front Rückseite × Drücker: 27,000 mm³ bei x 35,5–38,5, y 12–15, z 59,9–62,9. Der Stössel (3×3 mm)
 ragt durch die Rückseite; die Aussparung `front.InnerPushButtonCutout` ist in `front/inner_panel.py`
 auskommentiert.
@@ -53,6 +55,9 @@ auskommentiert.
   (Ø 4,5 mm bei x 23,75–28,25) schneidet in den Zapfen der linken Seitenwand (x 22,85–25,85). Der
   Prototyp lässt die Schraubenlöcher deshalb vorerst weg (siehe `docs/VORSCHLAEGE.md`, Prototyp
   Schritt 2).
+- **Erledigt** mit der Umstellung (2026-12-13): Das Modell schneidet das Loch für den Stössel aus
+  der Rückseite (`push_button_inner_cutout` in `drawer/model.py`); der Eintrag in
+  `tests/allowed_overlaps.json` ist entfernt. **Offen** bleiben die Schraubenlöcher.
 
 ### 6. Aussparung in der Front minimal zu klein für den Drücker (`front/push_button_cutout.py`, `front/push_button.py`)
 Front Vorderseite × Drücker: 0,206 mm³ bei x 31,6–42,4, y 2,6–3,0, z 59,9–62,9. Sehr dünner
@@ -60,13 +65,15 @@ Streifen an der Innenseite der Front; vermutlich passen die Rundungen von Ausspa
 nicht genau zueinander.
 - **Fix:** Kontur der Aussparung und des Drückers vergleichen und angleichen.
 
-### 7. Fingerverbindung Besteckeinsatz Grundplatte/Hintere Seitenwand passt nicht (`cutlery_tray/base_plate.py`, `cutlery_tray/back_wall.py`)
+### 7. ✅ Durch den Neuaufbau erledigt: Fingerverbindung Besteckeinsatz Grundplatte/Hintere Seitenwand passt nicht (`cutlery_tray/base_plate.py`, `cutlery_tray/back_wall.py`)
 Besteckträger Grundplatte × Besteckträger Hintere Seitenwand: 1075,500 mm³ bei x 190,6–424,2,
 y 273–276, z 40–43. Etwa die Hälfte der Verbindung (233,6 × 3 × 3 mm = 2102 mm³) überlappt:
 Finger und Aussparungen der beiden Teile liegen an dieser Kante an denselben Stellen.
 - **Fix:** `PartIdentifier` bzw. Fingerausschnitte an dieser Kante der beiden Teile prüfen.
 - Im Prototyp (2026-12-12) tritt der Fehler nicht auf: Dort entstehen beide Seiten einer Verbindung
   aus denselben Stücken.
+- **Erledigt** mit der Umstellung (2026-12-13): Die Klassen gibt es nicht mehr; der Eintrag in
+  `tests/allowed_overlaps.json` ist entfernt.
 
 ### 8. Umriss um den Drücker-Schlitz nicht zentriert (`front/push_button_cutout.py`)
 Gefunden 2026-12-13 beim Einbau des Musters in den Prototyp. `PushButtonCutout.draw_outline`
@@ -75,7 +82,20 @@ Mittelpunkt des Schlitzes nach rechts: Er reicht von x −4,5 bis +14,5 mm statt
 +9,5 mm. Der Schlitz (−5 bis +5 mm) ragt links aus dem Umriss; Löcher des Musters schneiden in den
 Schlitz. Im bestehenden Modell wirkungslos, weil das Muster dort auskommentiert ist.
 - **Fix:** Umriss um die Hälfte seines geraden Stücks (5 mm) nach links verschieben. Im Prototyp
-  so umgesetzt (`pattern_holes` in `scripts/prototype.py`).
+  so umgesetzt, seit der Umstellung in `pattern_keep_free` in `drawer/model.py`. Die Klasse
+  `PushButtonCutout` selbst ist unverändert.
+
+### 9. `check.py` besteht auf `main` (`v0.4`) nicht: Bauteilnamen geändert, Referenz nicht
+Gefunden 2026-12-13 bei der Umstellung. Beim Umbenennen der Klassen (Commit `b3e3162`, Tag `v0.4`)
+wurden in `PARTS` auch Bauteilnamen kleingeschrieben („Schubladenkörper Rechte Seitenwand“ →
+„Schubladenkörper rechte Seitenwand“, ebenso bei weiteren Wänden des Körpers und des
+Besteckeinsatzes). `tests/reference.json` und `tests/allowed_overlaps.json` enthalten noch die alte
+Schreibweise. `check.py` meldet deshalb auf `main` zehn „neue Teile“, neun fehlende und eine
+Überschneidung, die nicht mehr als erlaubt erkannt wird. Die Geometrie ist unverändert. Die Angabe
+„`check.py` besteht ohne Referenzänderung“ im Commit und in `VORSCHLAEGE.md` trifft damit nicht zu.
+- **Erledigt** mit der Umstellung: Das neue Modell übernimmt die kleingeschriebenen Namen; die
+  Referenz wird neu geschrieben. Auf `main` selbst bleibt der Fehler, bis der Branch
+  `experiment/prototype` zusammengeführt ist.
 
 ## Hinweise zur Migration
 

@@ -1,7 +1,7 @@
 """Bilder für docs/MUSTER.md: wie das Muster der Front Schritt für Schritt entsteht.
 
-Zeichnet mit denselben Methoden wie der Prototyp (drawer/front_pattern.py, scripts/prototype.py)
-und speichert ein SVG pro Schritt in docs/images/pattern/. Nach jeder Änderung am Muster neu
+Zeichnet mit denselben Methoden wie das Modell (drawer/front_pattern.py, drawer/model.py) und
+speichert ein SVG pro Schritt in docs/images/pattern/. Nach jeder Änderung am Muster neu
 erzeugen. Läuft ohne Fenster, etwa 15 s.
 
 Aufruf:  "C:\\Program Files\\FreeCAD 26.3\\bin\\python.exe" scripts\\pattern_steps.py
@@ -10,7 +10,6 @@ import FreeCAD as App  # zuerst importieren, siehe CLAUDE.md
 
 import math
 import os
-import runpy
 import sys
 
 import matplotlib
@@ -22,6 +21,7 @@ from matplotlib.path import Path  # noqa: E402
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_DIR)
 
+from drawer import model  # noqa: E402
 from drawer.front_pattern import FrontPattern as FP  # noqa: E402
 
 IMAGE_DIR = os.path.join(PROJECT_DIR, "docs", "images", "pattern")
@@ -265,9 +265,9 @@ def App_plane(x, y, width, height):
     return Part.makePlane(width, height, App.Vector(x, y, 0))
 
 
-def field_figures(prototype):
-    pattern = FP(prototype["PATTERN_COLUMNS"], prototype["PATTERN_ROWS"])
-    front_w, front_h = prototype["X_FRONT"], prototype["Z_FRONT"]
+def field_figures(model):
+    pattern = FP(model.PATTERN_COLUMNS, model.PATTERN_ROWS)
+    front_w, front_h = model.X_FRONT, model.Z_FRONT
     width, height = pattern.outer_size()
     x0, y0 = (front_w - width) / 2, (front_h - height) / 2
     inner_w, inner_h = pattern.inner_size()
@@ -286,8 +286,8 @@ def field_figures(prototype):
     save(fig, ax, "10_field", (-6, front_w + 12), (-16, front_h + 4), f"10. Die Löcher auf alle {pattern.columns} × {pattern.rows} Elemente verschoben")
 
     # 11. Zugeschnitten
-    keep_free = prototype["pattern_keep_free"]()
-    holes = prototype["pattern_holes"]()
+    keep_free = model.pattern_keep_free()
+    holes = model.pattern_holes()
     fig, ax = figure(*size, scale=0.045)
     fill(ax, holes, HOLE, deflection=COARSE)
     outline(ax, App_plane(x0 + FP.LINE, y0 + FP.LINE, inner_w, inner_h), color=DIM, style="-", width=0.5)
@@ -301,7 +301,7 @@ def field_figures(prototype):
     # 12. Auf der Vorderseite der Front
     fig, ax = figure(*size, scale=0.045)
     fill(ax, App_plane(0, 0, front_w, front_h), PANEL)
-    for tool in (prototype["handle_recess"](-1, 4), prototype["push_button_slot"](-1, 4)):
+    for tool in (model.handle_recess(-1, 4), model.push_button_slot(-1, 4)):
         for wire in tool.slice(App.Vector(0, 1, 0), 1.5):      # Schnitt in der Mitte der Platte
             import Part
             face = Part.Face(Part.Wire([Part.LineSegment(App.Vector(e.x, e.z, 0), App.Vector(f.x, f.z, 0)).toShape()
@@ -328,9 +328,7 @@ def main() -> int:
     element = FP.element()
     element_figure(element)
     block_figures(element)
-    # Lage auf der Front und freie Ränder wie im Prototyp (ohne dessen Hauptprogramm auszuführen)
-    prototype = runpy.run_path(os.path.join(PROJECT_DIR, "scripts", "prototype.py"), run_name="pattern_steps")
-    field_figures(prototype)
+    field_figures(model)   # Lage auf der Front und freie Ränder wie im Modell
     return 0
 
 
