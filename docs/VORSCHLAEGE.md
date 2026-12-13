@@ -339,6 +339,29 @@ for name, shape in plates.items():
   zentriert); im Prototyp korrigiert. Damit 871 statt 870 Löcher mit 11 272,7 mm².
 - Reste unter 0,5 mm² vom Zuschneiden fallen weg (ein Rest von 0,12 × 0,05 mm am Rand um die
   Griffmulde); das kleinste Loch des Musters selbst hat 1,08 mm².
+- **Vereinfacht (2026-12-13):** neues Modul `drawer/front_pattern.py` mit der Klasse
+  `FrontPattern` (Name vom Nutzer gewählt; das Modul liegt direkt in `drawer/`, nicht im
+  Unterpaket `front/`, deshalb trägt der Name die Baugruppe). Ersetzt beim Umstellen
+  `front/pattern.py`; bis dahin bleibt diese unverändert.
+  - Gerundete Quadrate mit `makeOffset2D(radius)` statt von Hand aus 4 Linien und 4 Bögen;
+    Rahmen als gerundetes Quadrat minus ein um eine Linienbreite kleineres; Eckstücke und Stege
+    in Schleifen über die vier Richtungen (das Element ist viermal drehsymmetrisch); alle Teile
+    in einer einzigen Vereinigung. Ein Element: rund 35 statt 170 Zeilen.
+  - Erkenntnis beim Nachbauen: Die Eckstücke sind Viertel eines inneren Rahmens mit Mitte auf
+    der Kreuzung; zusammen mit den Nachbarn steht an jeder Kreuzung ein ganzer innerer Rahmen.
+    Das zentrale Quadrat und die Stege gibt es nur in der Mitte der Elemente, deshalb wechseln
+    sich zwei verschieden grosse Quadrate auf der Ecke ab (bewusst so belassen).
+  - Löcher eines Elements: 3 × 3 Elemente in einer einzigen Booleschen Operation von der Fläche
+    abziehen statt nacheinander vereinigen. Ganzes Muster 2,1 statt 5,0 s.
+  - Verglichen mit dem bisherigen Weg über `front.Pattern`: gleiche Masse, Loch für Loch dasselbe
+    Ergebnis (871 Löcher, 11 272,7 mm²).
+- **Grafische Dokumentation (2026-12-13):** [`docs/MUSTER.md`](MUSTER.md) zeigt in 12 Schritten,
+  wie das Muster entsteht. Die SVG-Bilder in `docs/images/pattern/` erzeugt
+  `scripts/pattern_steps.py` mit denselben Methoden wie der Prototyp (matplotlib aus dem Python von
+  FreeCAD), mit Massen; nach jeder Änderung am Muster neu erzeugen. Die Bilder liegen im Repository,
+  damit sie auf GitHub sichtbar sind; zwei Läufe ergeben byteweise dieselben Dateien. Dafür sind die
+  Teile eines Elements in `element_parts()` und die Löcher des 3 × 3-Felds in `block_holes()`
+  getrennt, und `pattern_keep_free()` im Prototyp liefert die freien Ränder.
 
 **Noch nicht enthalten** (für den weiteren Neuaufbau):
 - `FINGER_UEBERSTAND` (Aussparungen 0,2 mm tiefer als die Materialdicke) und Laserkorrektur

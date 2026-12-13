@@ -74,8 +74,8 @@ geänderte `tests/reference.json` mit committen:
 | `drawer/body/` | Teile des Schubladenkörpers (Grundplatte `BasePlate`, Seiten-, Trenn- und Rückwände) |
 | `drawer/front/` | Teile der Front, Griffmulde (`HandleRecess`), Drücker (`PushButton`) und seine Aussparungen, Muster (`Pattern`, derzeit nicht verwendet) |
 | `drawer/cutlery_tray/` | Teile des Besteckeinsatzes |
-| `drawer/joints.py`, `drawer/flat.py` | Neuaufbau (Prototyp): Fingerverbindungen aus Überlappungen, flach legen und DXF/SVG-Export |
-| `scripts/` | Startskripte `main.py`, `main_print.py`, Prüfskript `check.py` (siehe oben) und `prototype.py` (siehe unten) |
+| `drawer/joints.py`, `drawer/flat.py`, `drawer/front_pattern.py` | Neuaufbau (Prototyp): Fingerverbindungen aus Überlappungen, flach legen und DXF/SVG-Export, Muster der Front |
+| `scripts/` | Startskripte `main.py`, `main_print.py`, Prüfskript `check.py` (siehe oben), `prototype.py` (siehe unten) und `pattern_steps.py` (Bilder für `docs/MUSTER.md`) |
 | `tests/` | Referenzwerte und erlaubte Überschneidungen für `check.py` |
 | `docs/` | Notizen: Code-Review, Vorschläge und Entscheidungen |
 | `output/` | Erzeugte Dateien (DXF/SVG/FCStd), nicht im Repository |
@@ -106,6 +106,7 @@ Ergebnis, vergleicht die Lage der Teile mit dem bestehenden Modell und schreibt
 ```
 
 Mit `--pattern` wird zusätzlich das Muster aus der Vorderseite der Front geschnitten (etwa 90 s).
+Wie das Muster entsteht, zeigt [`docs/MUSTER.md`](docs/MUSTER.md) Schritt für Schritt in Bildern.
 
 Details, weitere Pläne (Ordnerstruktur, Prüfskript, Neuaufbau mit automatischen
 Fingerverbindungen) und Begründungen: [`docs/VORSCHLAEGE.md`](docs/VORSCHLAEGE.md).

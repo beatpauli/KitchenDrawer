@@ -23,7 +23,8 @@ PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_DIR)
 
 from drawer.flat import export_flat, flatten  # noqa: E402
-from drawer.front import HandleRecess, Pattern, PushButton, PushButtonCutout  # noqa: E402
+from drawer.front import HandleRecess, PushButton, PushButtonCutout  # noqa: E402
+from drawer.front_pattern import FrontPattern  # noqa: E402
 from drawer.joints import VOLUME_TOL, finger_layout, join_all  # noqa: E402
 from drawer.model import PARTS, build_part  # noqa: E402
 from drawer.workpiece import Workpiece  # noqa: E402
@@ -161,75 +162,27 @@ def push_button_inner_cutout(y_from: float, y_to: float) -> Part.Shape:
 
 # ---- Muster auf der Vorderseite --------------------------------------------------------------------
 PATTERN_COLUMNS, PATTERN_ROWS = 15, 3   # Elemente nebeneinander und übereinander (wie im bestehenden Code)
-MIN_HOLE_AREA = 0.5                     # mm²: kleinere Reste vom Zuschneiden weglassen (kleinstes Loch
-                                        # des Musters: 1,08 mm²)
 
 
 def pattern_holes() -> Part.Shape:
     """Löcher des Musters auf der Vorderseite, flach in der xy-Ebene (x = Breite, y = Höhe der Front).
 
-    Das Muster (front.Pattern) besteht aus gleichen Elementen in einem Raster: Jedes Element ist ein
-    Ornament aus Linien von 2,5 mm Breite in einem Quadrat von 32 mm. Nebeneinanderliegende Elemente
-    überlappen um eine Linienbreite, sie teilen sich ihre Randlinie; ein Element beginnt deshalb alle
-    32 − 2,5 = 29,5 mm. Aus der Front geschnitten wird das Inverse: alle Flächen zwischen den Linien.
-    Dazu gehören auch die kleinen Lücken dort, wo die abgerundeten Ecken von vier Elementen
-    zusammenstossen.
-
-    Der bestehende Code zeichnet alle 45 Elemente einzeln (je rund 15 Boolesche Operationen),
-    vereinigt sie und zieht sie von einer Rechteckfläche ab: etwa 48 s. Weil das Muster sich alle
-    29,5 mm wiederholt, wiederholen sich auch die Löcher. Es genügt, die Löcher eines einzigen
-    Elements einmal zu berechnen und sie dann nur noch zu verschieben (etwa 7 s). Am 2026-12-13
-    verglichen: Loch für Loch dasselbe Ergebnis wie der bestehende Code (870 Löcher, gleiche Lage
-    und Fläche).
+    Das Muster selbst steht in drawer/front_pattern.py (FrontPattern). Hier wird nur festgelegt, wo
+    es liegt und wo es Platz lassen muss:
+    - Das Muster liegt mittig auf der Front: linke untere Ecke aussen an der Randlinie bei
+      ((454 − 445) / 2, (98 − 91) / 2) = (4,5, 3,5) mm, wie im bestehenden Code.
+    - Um Griffmulde und Drücker bleibt ein Rand frei. Die Umrisse dafür kommen aus den bestehenden
+      Klassen. Der Umriss um den Drücker ist dort nicht zentriert (Fehler Nr. 8 in
+      docs/REVIEW.md): Er beginnt beim Mittelpunkt des Schlitzes statt um ihn herum. Er wird
+      deshalb um die Hälfte seines geraden Stücks nach links verschoben.
     """
-    line = Pattern.STRUKTUR_DICKE                               # Linienbreite: 2,5 mm
-    pitch = Pattern.Q1_AUSSEN - line                            # Raster: ein Element alle 29,5 mm
+    pattern = FrontPattern(PATTERN_COLUMNS, PATTERN_ROWS)
+    width, height = pattern.outer_size()
+    return pattern.holes((X_FRONT - width) / 2, (Z_FRONT - height) / 2, pattern_keep_free())
 
-    # 1. Löcher eines Elements bestimmen.
-    #    Der bestehende Code zeichnet ein kleines Feld von 3 × 3 Elementen invers; das dauert nur
-    #    wenige Sekunden. Element (i, j) beginnt dort bei (i × 29,5, j × 29,5). Vom mittleren
-    #    Element (1, 1) nehmen wir die Löcher: Es ist auf allen Seiten von Nachbarn umgeben, seine
-    #    Löcher sehen deshalb genau so aus wie mitten im grossen Feld. Am Rand des kleinen Felds
-    #    wären die Löcher abgeschnitten.
-    #    Welche Löcher gehören zum mittleren Element? Wir nehmen alle, deren Schwerpunkt im
-    #    Quadrat von 29,5 bis 59 mm liegt (x und y), also in einem Rasterfeld:
-    #
-    #       59 ┌──────────────┐   Die Löcher im Inneren des Elements liegen ganz darin.
-    #          │              │   Von den Lücken an den vier Ecken des Elements liegt nur die
-    #          │   Element    │   unten links darin (Schwerpunkt bei 30,75 / 30,75); die anderen
-    #          │    (1, 1)    │   drei gehören zu den Nachbarn rechts, oben und oben rechts.
-    #          │              │   So wird jedes Loch genau einem Element zugeteilt: Beim
-    #     29,5 └──────────────┘   Verschieben entsteht keines doppelt und keines fehlt.
-    #         29,5           59
-    block = Pattern("Musterzelle", 3, 3)
-    block.draw(0, 0, [])                                        # Löcher des 3 × 3-Felds
-    cell = [face for face in block.shapes["Musterzelle"].Faces
-            if pitch <= face.CenterOfMass.x < 2 * pitch and pitch <= face.CenterOfMass.y < 2 * pitch]
 
-    # 2. Die Löcher auf jedes Element des grossen Felds verschieben.
-    #    Das Feld liegt mittig auf der Front. get_dimension() liefert die Fläche innerhalb der
-    #    äusseren Randlinie (15 × 29,5 − 2,5 = 440 mm breit, 3 × 29,5 − 2,5 = 86 mm hoch);
-    #    die Randlinie liegt aussen herum. (x0, y0) ist die linke untere Ecke von Element (0, 0),
-    #    also die Aussenkante der Randlinie: (454 − 440) / 2 − 2,5 = 4,5 mm und
-    #    (98 − 86) / 2 − 2,5 = 3,5 mm, wie im bestehenden Code.
-    #    Element (column, row) beginnt bei (x0 + column × 29,5, y0 + row × 29,5). Die Löcher aus
-    #    Schritt 1 gehören zu einem Element, das bei (29,5, 29,5) beginnt; deshalb wird um eine
-    #    Rasterweite weniger verschoben: (column − 1) und (row − 1).
-    field = Pattern("Muster", PATTERN_COLUMNS, PATTERN_ROWS).get_dimension()
-    x0 = (X_FRONT - field["length"]) / 2 - line
-    y0 = (Z_FRONT - field["width"]) / 2 - line
-    copies = [face.translated(App.Vector(x0 + (column - 1) * pitch, y0 + (row - 1) * pitch, 0))
-              for row in range(PATTERN_ROWS)
-              for column in range(PATTERN_COLUMNS)
-              for face in cell]
-
-    # 3. Auf die Fläche zuschneiden, in der Löcher sein dürfen.
-    #    Das ist die Fläche innerhalb der äusseren Randlinie, ohne einen Rand um Griffmulde und
-    #    Drücker. Die Umrisse dieser Ränder kommen aus den bestehenden Klassen (wie im bestehenden
-    #    Code). Der Umriss um den Drücker ist dort nicht zentriert (Fehler Nr. 8 in
-    #    docs/REVIEW.md): Er beginnt beim Mittelpunkt des Schlitzes statt um ihn herum. Wir
-    #    verschieben ihn deshalb um die Hälfte seines geraden Stücks nach links.
-    #    Wo ein Umriss ein Loch anschneidet, bleibt nur der Teil ausserhalb stehen.
+def pattern_keep_free() -> tuple:
+    """Umrisse um Griffmulde und Drücker, in denen das Muster keine Löcher hat (siehe pattern_holes)."""
     handle = HandleRecess("Griffmulde")
     handle.draw()
     handle_outline = handle.shapes["outline"]
@@ -241,13 +194,8 @@ def pattern_holes() -> Part.Shape:
     straight = bb.XLength - bb.YLength                          # gerades Stück zwischen den Rundungen: 10 mm
     button_outline.Placement = button_outline.Placement.multiply(
         button.move(Workpiece.DRUECKER_X_POS - straight / 2, Workpiece.DRUECKER_Y_POS, 0))
-    region = Part.makePlane(field["length"], field["width"], App.Vector(x0 + line, y0 + line, 0))
-    region = region.cut(handle_outline).cut(button_outline)
-    holes = Part.makeCompound(copies).common(region)
+    return handle_outline, button_outline
 
-    # 4. Winzige Reste weglassen, die beim Anschneiden entstehen können (2026-12-13: einer von
-    #    0,12 × 0,05 mm am Rand um die Griffmulde). Der Laser kann sie nicht sinnvoll schneiden.
-    return Part.makeCompound([face for face in holes.Faces if face.Area >= MIN_HOLE_AREA])
 
 # Ausschnitte, die vor dem Verbinden aus den Platten geschnitten werden. Die Körper ragen 1 mm über
 # die Platte hinaus, damit keine hauchdünnen Reste an den Oberflächen stehen bleiben.
