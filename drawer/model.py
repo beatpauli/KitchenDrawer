@@ -143,16 +143,26 @@ def push_button_slot(y_from: float, y_to: float) -> Part.Shape:
 
 
 def push_button_inner_cutout(y_from: float, y_to: float) -> Part.Shape:
-    """Aussparung in der Rückseite: Loch für den Stössel.
-
-    Die beiden Schraubenlöcher (Ø 4,5 mm, 22 mm auseinander) sind vorerst weggelassen: Das
-    linke läge bei x 23,75–28,25 mm und schnitte in den Zapfen der linken Seitenwand
-    (x 22,85–25,85 mm). Siehe docs/VORSCHLAEGE.md, Prototyp Schritt 2.
-    """
+    """Aussparung in der Rückseite: Loch für den Stössel. Die Schraubenlöcher daneben erzeugt
+    push_button_screw_holes()."""
     width = PushButton.STOESSEL_BREITE
     x, y = Workpiece.DRUECKER_X_POS, Workpiece.DRUECKER_Y_POS
     face = Part.makePlane(width, T, App.Vector(x - width / 2, y - T / 2, 0))
     return through_front(face, y_from, y_to)
+
+
+def push_button_screw_holes(y_from: float, y_to: float) -> Part.Shape:
+    """Zwei Schraubenlöcher Ø 4,5 mm links und rechts vom Stössel, 22 mm auseinander.
+
+    Daran wird innen der Verschluss (PushLock, docs/Besteckschublade_PushLock.svg) mit M4
+    festgeschraubt. Er ist 31 mm breit; damit er nicht an die linke Seitenwand stösst (innen bei
+    x = 25,85 mm), sitzt der Drücker bei x = 43 mm (Workpiece.DRUECKER_X_POS).
+    """
+    radius = PushButton.DURCHMESSER_SCHRAUBENLOCH / 2
+    x, y = Workpiece.DRUECKER_X_POS, Workpiece.DRUECKER_Y_POS
+    offset = PushButton.ABSTAND_SCHRAUBENLÖCHER / 2
+    circles = [Part.Face(Part.Wire(Part.makeCircle(radius, App.Vector(x + dx, y, 0)))) for dx in (-offset, offset)]
+    return Part.makeCompound([through_front(face, y_from, y_to) for face in circles])
 
 
 # Ausschnitte, die vor dem Verbinden aus den Platten geschnitten werden. Die Körper ragen 1 mm über
@@ -163,6 +173,7 @@ CUTOUTS = (
     ("inner_panel",  "Griffmulde",                  handle_recess(Y_FRONT - T - 1, Y_FRONT + 1)),
     ("outer_panel",  "Schlitz für den Drücker",     push_button_slot(-1, T + 1)),
     ("inner_panel",  "Aussparung für den Drücker",  push_button_inner_cutout(Y_FRONT - T - 1, Y_FRONT + 1)),
+    ("inner_panel",  "Schraubenlöcher",             push_button_screw_holes(Y_FRONT - T - 1, Y_FRONT + 1)),
 ) + tuple(
     # Aussparungen oben in Trennwand und rechter Seitenwand, in denen die Nasen des Besteckeinsatzes
     # hängen: so breit wie die Wand des Besteckeinsatzes plus Spiel auf beiden Seiten.

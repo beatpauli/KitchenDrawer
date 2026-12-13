@@ -265,6 +265,11 @@ for name, shape in plates.items():
     Vermutlich wurde die Aussparung im bestehenden Code deshalb auskommentiert. Spätere Lösung
     offen: Drücker nach rechts (`DRUECKER_X_POS` etwa 41 statt 37 mm) oder Löcher anders anordnen,
     je nach Beschlag.
+    **Gelöst (2026-12-13):** Massgebend ist nicht das Loch, sondern der Verschluss (PushLock,
+    `docs/Besteckschublade_PushLock.svg`): 31 mm breit, also 15,5 mm links der Mitte. Seine Mitte
+    muss deshalb bei x ≥ 25,85 + 15,5 = 41,35 mm liegen (41 hätte nicht gereicht). Entschieden:
+    `DRUECKER_X_POS` = 43 mm, 1,65 mm Abstand zur Wand. Schlitz, Löcher und freier Rand im Muster
+    wandern mit; das Muster hat dadurch 868 statt 871 Löcher (11 283,2 mm²).
   - **Fingerbreite 3 mm an den vier 15-mm-Kanten** (Stirnseiten gegen Grundplatte und Deckel).
     An beiden Enden gehören je 3 mm der Vorder- und Rückseite. Mit 6 mm behielt die Stirnseite
     zwei Finger von 1,5 mm (wie im bestehenden Modell), Grundplatte bzw. Deckel einen von 6 mm.
@@ -366,8 +371,8 @@ for name, shape in plates.items():
 **Noch nicht enthalten** (für den weiteren Neuaufbau):
 - `FINGER_UEBERSTAND` (Aussparungen 0,2 mm tiefer als die Materialdicke) und Laserkorrektur
   (`makeOffset2D(LASER_DURCHMESSER / 2)`).
-- ~~Front (Schritt 2).~~ **Umgesetzt**, siehe oben; offen bleiben die Schraubenlöcher und der
-  Drücker als eigenes Teil nach dem neuen Verfahren.
+- ~~Front (Schritt 2).~~ **Umgesetzt**, siehe oben; Schraubenlöcher seit 2026-12-13 ebenfalls.
+  Offen bleibt der Drücker als eigenes Teil nach dem neuen Verfahren.
 - ~~Besteckeinsatz (Schritt 3).~~ **Umgesetzt**, siehe oben.
 - Kontrolle der DXF-Dateien im Laser-Programm und Ansicht in FreeCAD (seit der Umstellung
   `output/export/kitchen_drawer.FCStd`).

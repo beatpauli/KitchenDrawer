@@ -39,7 +39,7 @@ class Workpiece(ABC):
     GRIFF_Y_POS = 63.7
 
     # Position Drücker (Zentrum linker Radius)
-    DRUECKER_X_POS = 37
+    DRUECKER_X_POS = 43   # Verschluss (PushLock) innen 31 mm breit: Mitte >= 25,85 + 15,5 = 41,35 mm
     DRUECKER_Y_POS = 61.4
 
     # Schubladenkörper

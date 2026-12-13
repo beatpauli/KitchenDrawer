@@ -58,6 +58,11 @@ auskommentiert.
 - **Erledigt** mit der Umstellung (2026-12-13): Das Modell schneidet das Loch für den Stössel aus
   der Rückseite (`push_button_inner_cutout` in `drawer/model.py`); der Eintrag in
   `tests/allowed_overlaps.json` ist entfernt. **Offen** bleiben die Schraubenlöcher.
+- **Schraubenlöcher erledigt** (2026-12-13): Der Verschluss (PushLock,
+  `docs/Besteckschublade_PushLock.svg`) ist 31 mm breit und wird innen auf die Rückseite
+  geschraubt (M4). Er reicht 15,5 mm links über die Mitte; bei x = 37 ragte er 4,35 mm in die linke
+  Seitenwand. Der Drücker sitzt jetzt bei x = 43 mm (`DRUECKER_X_POS`, 1,65 mm Abstand zur Wand),
+  die Löcher schneidet `push_button_screw_holes` in `drawer/model.py`.
 
 ### 6. Aussparung in der Front minimal zu klein für den Drücker (`front/push_button_cutout.py`, `front/push_button.py`)
 Front Vorderseite × Drücker: 0,206 mm³ bei x 31,6–42,4, y 2,6–3,0, z 59,9–62,9. Sehr dünner

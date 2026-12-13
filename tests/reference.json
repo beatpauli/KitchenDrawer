@@ -10,7 +10,7 @@
     "Schubladenkörper linke Rückseite": {"volume": 38941.8, "bound_box": [22.85, 439.0, 0.0, 181.15, 442.0, 85.0], "faces": 54},
     "Schubladenkörper rechte Rückseite": {"volume": 17953.8, "bound_box": [356.85, 439.0, 0.0, 431.15, 442.0, 85.0], "faces": 42},
     "Front Vorderseite": {"volume": 120333.212525, "bound_box": [0.0, 0.0, 0.0, 454.0, 3.0, 98.0], "faces": 222},
-    "Front Rückseite": {"volume": 119424.212525, "bound_box": [0.0, 12.0, 0.0, 454.0, 15.0, 98.0], "faces": 258},
+    "Front Rückseite": {"volume": 119328.786648, "bound_box": [0.0, 12.0, 0.0, 454.0, 15.0, 98.0], "faces": 260},
     "Front Stirnseite links": {"volume": 3402.0, "bound_box": [0.0, 0.0, 0.0, 3.0, 15.0, 98.0], "faces": 78},
     "Front Stirnseite rechts": {"volume": 3402.0, "bound_box": [451.0, 0.0, 0.0, 454.0, 15.0, 98.0], "faces": 78},
     "Front Deckel": {"volume": 16092.0, "bound_box": [0.0, 0.0, 95.0, 454.0, 15.0, 98.0], "faces": 158},
@@ -22,6 +22,6 @@
     "Besteckträger Unterteiler 1": {"volume": 31518.0, "bound_box": [182.15, 74.0, 40.0, 427.15, 77.0, 85.0], "faces": 70},
     "Besteckträger Unterteiler 2": {"volume": 31518.0, "bound_box": [182.15, 146.5, 40.0, 427.15, 149.5, 85.0], "faces": 70},
     "Besteckträger Unterteiler 3": {"volume": 31518.0, "bound_box": [182.15, 219.0, 40.0, 427.15, 222.0, 85.0], "faces": 70},
-    "Drücker": {"volume": 729.643538, "bound_box": [30.0, -12.0, 59.9, 44.0, 20.0, 62.9], "faces": 26}
+    "Drücker": {"volume": 729.643538, "bound_box": [36.0, -12.0, 59.9, 50.0, 20.0, 62.9], "faces": 26}
   }
 }
