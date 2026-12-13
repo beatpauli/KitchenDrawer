@@ -18,16 +18,19 @@ class PushButtonCutout(Workpiece):
         super().__init__(workpiece_name)
 
     def draw_outline(self, length, height):
-        v01 = App.Vector(self.START_VECTOR.x,
+        # Langloch zentriert um START_VECTOR: gerades Stück von -straight/2 bis +straight/2
+        # (bis 2026-12-13 begann es bei START_VECTOR, siehe docs/REVIEW.md Nr. 8)
+        straight = length - height
+        v01 = App.Vector(self.START_VECTOR.x - 0.5 * straight,
                          self.START_VECTOR.y - 0.5 * height,
                          self.START_VECTOR.z)
-        v02 = App.Vector(self.START_VECTOR.x + length - height,
+        v02 = App.Vector(self.START_VECTOR.x + 0.5 * straight,
                          self.START_VECTOR.y - 0.5 * height,
                          self.START_VECTOR.z)
-        v03 = App.Vector(self.START_VECTOR.x + length - height,
+        v03 = App.Vector(self.START_VECTOR.x + 0.5 * straight,
                          self.START_VECTOR.y + 0.5 * height,
                          self.START_VECTOR.z)
-        v04 = App.Vector(self.START_VECTOR.x,
+        v04 = App.Vector(self.START_VECTOR.x - 0.5 * straight,
                          self.START_VECTOR.y + 0.5 * height,
                          self.START_VECTOR.z)
 
@@ -50,46 +53,12 @@ class PushButtonCutout(Workpiece):
         shape = Part.Face(wire01)
         return shape
 
-    def draw_cutout(self, length, height):
-        v01 = App.Vector(self.START_VECTOR.x - 0.5 * length,
-                         self.START_VECTOR.y - 0.5 * height,
-                         self.START_VECTOR.z)
-        v02 = App.Vector(self.START_VECTOR.x + 0.5 * length,
-                         self.START_VECTOR.y - 0.5 * height,
-                         self.START_VECTOR.z)
-        v03 = App.Vector(self.START_VECTOR.x + 0.5 * length,
-                         self.START_VECTOR.y + 0.5 * height,
-                         self.START_VECTOR.z)
-        v04 = App.Vector(self.START_VECTOR.x - 0.5 * length,
-                         self.START_VECTOR.y + 0.5 * height,
-                         self.START_VECTOR.z)
-
-        l01 = Part.LineSegment(v01, v02)
-        l02 = Part.LineSegment(v02, v03)
-        l03 = Part.LineSegment(v03, v04)
-        l04 = Part.LineSegment(v04, v01)
-
-        edge01 = l01.toShape()
-        edge02 = l02.toShape()
-        edge03 = l03.toShape()
-        edge04 = l04.toShape()
-
-        wire01 = Part.Wire([edge01, edge02, edge03, edge04])
-        shape = Part.Face(wire01)
-        return shape
-
     def draw(self):
         outline = self.draw_outline(self.AUSSPARUNG_BREITE + self.MATERIALDICKE + 2 * self.VERSTAERKUNG_BREITE,
                                     self.MATERIALDICKE + 2 * self.VERSTAERKUNG_BREITE
                                     )
         self.shapes["outline"] = outline
-
-        cutout = self.draw_cutout(self.AUSSPARUNG_BREITE, self.MATERIALDICKE)
-        self.shapes["cutout"] = cutout
-
-        pushbutton_hole = outline.cut(cutout)
-
-        self.shapes[self.name] = pushbutton_hole
+        self.shapes[self.name] = outline
 
     def move(self, x, y, r) -> App.Placement:
         # Do nothing, part is already at final position

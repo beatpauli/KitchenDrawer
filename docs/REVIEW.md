@@ -89,7 +89,7 @@ Finger und Aussparungen der beiden Teile liegen an dieser Kante an denselben Ste
 - **Erledigt** mit der Umstellung (2026-12-13): Die Klassen gibt es nicht mehr; der Eintrag in
   `tests/allowed_overlaps.json` ist entfernt.
 
-### 8. Umriss um den Drücker-Schlitz nicht zentriert (`front/push_button_cutout.py`)
+### 8. ✅ Erledigt: Umriss um den Drücker-Schlitz nicht zentriert (`front/push_button_cutout.py`)
 Gefunden 2026-12-13 beim Einbau des Musters in den Prototyp. `PushButtonCutout.draw_outline`
 zeichnet den Umriss (Langloch 19 × 9 mm), um den das Muster einen Rand frei lässt, ab dem
 Mittelpunkt des Schlitzes nach rechts: Er reicht von x −4,5 bis +14,5 mm statt von −9,5 bis
@@ -98,6 +98,10 @@ Schlitz. Im bestehenden Modell wirkungslos, weil das Muster dort auskommentiert 
 - **Fix:** Umriss um die Hälfte seines geraden Stücks (5 mm) nach links verschieben. Im Prototyp
   so umgesetzt, seit der Umstellung in `pattern_keep_free` in `drawer/model.py`. Die Klasse
   `PushButtonCutout` selbst ist unverändert.
+- **Erledigt** (2026-12-13) an der Ursache: `draw_outline` zeichnet das Langloch zentriert um
+  `START_VECTOR`; die Verschiebung in `pattern_keep_free` ist entfernt. Das Muster bleibt Loch für
+  Loch gleich (868 Löcher, 11 283,2 mm²), die Bilder in `MUSTER.md` byteweise. Dabei entfernt:
+  `draw_cutout`, seit der Umstellung unbenutzt (den Schlitz erzeugt `push_button_slot`).
 
 ### 9. `check.py` besteht auf `main` (`v0.4`) nicht: Bauteilnamen geändert, Referenz nicht
 Gefunden 2026-12-13 bei der Umstellung. Beim Umbenennen der Klassen (Commit `b3e3162`, Tag `v0.4`)

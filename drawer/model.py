@@ -216,11 +216,9 @@ def pattern_keep_free() -> tuple:
     handle_outline.Placement = handle_outline.Placement.multiply(handle.move(Workpiece.GRIFF_X_POS, Workpiece.GRIFF_Y_POS, 0))
     button = PushButtonCutout("Drückeraussparung")
     button.draw()
-    button_outline = button.shapes["outline"]                   # Langloch 19 × 9 mm
-    bb = button_outline.BoundBox
-    straight = bb.XLength - bb.YLength                          # gerades Stück zwischen den Rundungen: 10 mm
+    button_outline = button.shapes["outline"]                   # Langloch 19 × 9 mm, zentriert
     button_outline.Placement = button_outline.Placement.multiply(
-        button.move(Workpiece.DRUECKER_X_POS - straight / 2, Workpiece.DRUECKER_Y_POS, 0))
+        button.move(Workpiece.DRUECKER_X_POS, Workpiece.DRUECKER_Y_POS, 0))
     return handle_outline, button_outline
 
 
