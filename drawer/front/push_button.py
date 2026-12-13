@@ -60,10 +60,9 @@ class PushButton(Workpiece):
         l02 = shapes.get("line_2")
 
         l03 = Part.LineSegment(v03, v04)
-        shapes = self._round_vertex(l02, l03, 0.4)
-        l02 = shapes.get("line_1")
-        a02 = shapes.get("arc")
-        l03 = shapes.get("line_2")
+        # Innenecke Körper/Anschlag ohne Rundung, damit der Anschlag satt an der Vorderseite anliegt
+        # (docs/REVIEW.md Nr. 6)
+        a02 = None
 
         l04 = Part.LineSegment(v04, v05)
         shapes = self._round_vertex(l03, l04, 0.4)
@@ -114,10 +113,7 @@ class PushButton(Workpiece):
         l11 = shapes.get("line_2")
 
         l12 = Part.LineSegment(v12, v13)
-        shapes = self._round_vertex(l11, l12, 0.4)
-        l11 = shapes.get("line_1")
-        a11 = shapes.get("arc")
-        l12 = shapes.get("line_2")
+        a11 = None   # Innenecke Anschlag/Körper ohne Rundung, wie a02
 
         shapes = self._round_vertex(l12, l01, 2.0)
         l12 = shapes.get("line_1")
@@ -127,7 +123,7 @@ class PushButton(Workpiece):
         edge01 = l01.toShape()
         edge02 = a01.toShape()
         edge03 = l02.toShape()
-        edge04 = a02.toShape()
+        edge04 = None
         edge05 = l03.toShape()
         edge06 = a03.toShape()
         edge07 = l04.toShape()
@@ -145,14 +141,13 @@ class PushButton(Workpiece):
         edge19 = l10.toShape()
         edge20 = a10.toShape()
         edge21 = l11.toShape()
-        edge22 = a11.toShape()
+        edge22 = None
         edge23 = l12.toShape()
         edge24 = a12.toShape()
 
-        wire01 = Part.Wire([edge01, edge02, edge03, edge04, edge05, edge06, edge07, edge08, edge09, edge10, edge11,
-                            edge12, edge13, edge14, edge15, edge16, edge17, edge18, edge19, edge20, edge21, edge22,
-                            edge23, edge24]
-                           )
+        edges = [edge01, edge02, edge03, edge04, edge05, edge06, edge07, edge08, edge09, edge10, edge11, edge12,
+                 edge13, edge14, edge15, edge16, edge17, edge18, edge19, edge20, edge21, edge22, edge23, edge24]
+        wire01 = Part.Wire([edge for edge in edges if edge is not None])
 
         shape = Part.Face(wire01)
         return shape

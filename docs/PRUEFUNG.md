@@ -259,7 +259,8 @@ Prüfung heisst das:
 - **Prüfung 2** prüft zusätzlich die flache Kontur für den Laser: Das Teil flach gelegt
   (`drawer/flat.py`) ergibt eine ebene Fläche, und Fläche × Materialdicke = Volumen.
 - **Prüfung 3 und 4** wie bisher. In `tests/allowed_overlaps.json` steht nur noch Fehler Nr. 6
-  (Front Vorderseite × Drücker); Nr. 5 und 7 treten im neuen Modell nicht auf.
+  (Front Vorderseite × Drücker); Nr. 5 und 7 treten im neuen Modell nicht auf. Seit der Korrektur
+  von Nr. 6 (2026-12-13) ist die Liste leer.
 - **Prüfung 5 (neu, aus dem Prototyp): Verbindungen.**
   - Kein Material verloren oder doppelt: Die Summe der fertigen Teile entspricht dem Volumen aller
     Teile vor dem Verbinden, vereinigt (erlaubte Überschneidungen zählen in der Summe doppelt und

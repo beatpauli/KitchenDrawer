@@ -40,6 +40,10 @@ Y_MIDDLE = Y_BACK - Workpiece.VERLAENGERUNG_TIEFE                    # 280: Rüc
 # Rückseite; Vorder- und Hinterwand hängen mit Nasen in Aussparungen oben in Trennwand und rechter
 # Seitenwand.
 PLAY = Workpiece.BESTECKEINSATZ_SPIEL                                 # 1: Spiel zu den Wänden
+
+# Drücker: Schlitz in der Vorderseite und Loch für den Stössel sind in Breite und Höhe um dieses
+# Spiel grösser als der Drücker (je zur Hälfte auf beiden Seiten).
+PUSH_BUTTON_PLAY = 0.1
 X_TRAY_LEFT = X_PARTITION + PLAY                                     # 182,15
 X_TRAY_RIGHT = X_TRAY_LEFT + Workpiece.BESTECKEINSATZ_BREITE         # 427,15
 Y_TRAY_FRONT = Y_FRONT + PLAY                                        # 16
@@ -136,18 +140,19 @@ def handle_recess(y_from: float, y_to: float) -> Part.Shape:
 
 
 def push_button_slot(y_from: float, y_to: float) -> Part.Shape:
-    """Schlitz für den Drücker in der Vorderseite: so breit wie der Drücker, so hoch wie das Material."""
-    width = PushButton.DRUECKER_BREITE
-    face = Part.makePlane(width, T, App.Vector(Workpiece.DRUECKER_X_POS - width / 2, Workpiece.DRUECKER_Y_POS - T / 2, 0))
+    """Schlitz für den Drücker in der Vorderseite: so breit wie der Drücker, so hoch wie das Material,
+    beides plus PUSH_BUTTON_PLAY."""
+    width, height = PushButton.DRUECKER_BREITE + PUSH_BUTTON_PLAY, T + PUSH_BUTTON_PLAY
+    face = Part.makePlane(width, height, App.Vector(Workpiece.DRUECKER_X_POS - width / 2, Workpiece.DRUECKER_Y_POS - height / 2, 0))
     return through_front(face, y_from, y_to)
 
 
 def push_button_inner_cutout(y_from: float, y_to: float) -> Part.Shape:
     """Aussparung in der Rückseite: Loch für den Stössel. Die Schraubenlöcher daneben erzeugt
     push_button_screw_holes()."""
-    width = PushButton.STOESSEL_BREITE
+    width, height = PushButton.STOESSEL_BREITE + PUSH_BUTTON_PLAY, T + PUSH_BUTTON_PLAY
     x, y = Workpiece.DRUECKER_X_POS, Workpiece.DRUECKER_Y_POS
-    face = Part.makePlane(width, T, App.Vector(x - width / 2, y - T / 2, 0))
+    face = Part.makePlane(width, height, App.Vector(x - width / 2, y - height / 2, 0))
     return through_front(face, y_from, y_to)
 
 

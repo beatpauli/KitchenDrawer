@@ -64,11 +64,20 @@ auskommentiert.
   Seitenwand. Der Drücker sitzt jetzt bei x = 43 mm (`DRUECKER_X_POS`, 1,65 mm Abstand zur Wand),
   die Löcher schneidet `push_button_screw_holes` in `drawer/model.py`.
 
-### 6. Aussparung in der Front minimal zu klein für den Drücker (`front/push_button_cutout.py`, `front/push_button.py`)
+### 6. ✅ Erledigt: Aussparung in der Front minimal zu klein für den Drücker (`front/push_button_cutout.py`, `front/push_button.py`)
 Front Vorderseite × Drücker: 0,206 mm³ bei x 31,6–42,4, y 2,6–3,0, z 59,9–62,9. Sehr dünner
 Streifen an der Innenseite der Front; vermutlich passen die Rundungen von Aussparung und Drücker
 nicht genau zueinander.
 - **Fix:** Kontur der Aussparung und des Drückers vergleichen und angleichen.
+- **Ursache** (2026-12-13): Zwei Dinge zusammen. Der Schlitz in der Vorderseite war genau so gross
+  wie der Drücker (10 × 3 mm, ohne Spiel), ebenso das Loch für den Stössel (3 × 3 mm). Und der
+  Drücker hatte auch in den beiden Innenecken zwischen Körper und Anschlag Rundungen von 0,4 mm;
+  dieses Material ragte an der Innenseite der Vorderseite in den Schlitz. Spiel allein hätte nicht
+  gereicht: Erst ab 0,4 mm pro Seite wäre die Überschneidung verschwunden.
+- **Erledigt** (2026-12-13): Schlitz und Stössel-Loch in Breite und Höhe 0,1 mm grösser als der
+  Drücker (`PUSH_BUTTON_PLAY` in `drawer/model.py`, Entscheid: 0,1 statt 0,2 mm), die beiden
+  Innenecken des Drückers ohne Rundung (`front/push_button.py`), damit der Anschlag satt anliegt.
+  Der Eintrag in `tests/allowed_overlaps.json` ist entfernt.
 
 ### 7. ✅ Durch den Neuaufbau erledigt: Fingerverbindung Besteckeinsatz Grundplatte/Hintere Seitenwand passt nicht (`cutlery_tray/base_plate.py`, `cutlery_tray/back_wall.py`)
 Besteckträger Grundplatte × Besteckträger Hintere Seitenwand: 1075,500 mm³ bei x 190,6–424,2,
