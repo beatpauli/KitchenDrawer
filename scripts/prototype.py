@@ -50,11 +50,25 @@ Y_FRONT = Workpiece.FRONT_TIEFE                                      # 15: Körp
 Y_BACK = Y_FRONT + Workpiece.SCHUBLADE_TIEFE                         # 442: Rückseite der Verlängerungen
 Y_MIDDLE = Y_BACK - Workpiece.VERLAENGERUNG_TIEFE                    # 280: Rückseite des Mittelteils
 
+# Besteckeinsatz: liegt mit 1 mm Spiel zwischen Trennwand, rechter Seitenwand, Front und mittlerer
+# Rückseite; Vorder- und Hinterwand hängen mit Nasen in Aussparungen oben in Trennwand und rechter
+# Seitenwand.
+PLAY = Workpiece.BESTECKEINSATZ_SPIEL                                 # 1: Spiel zu den Wänden
+X_TRAY_LEFT = X_PARTITION + PLAY                                     # 182,15
+X_TRAY_RIGHT = X_TRAY_LEFT + Workpiece.BESTECKEINSATZ_BREITE         # 427,15
+Y_TRAY_FRONT = Y_FRONT + PLAY                                        # 16
+Y_TRAY_BACK = Y_TRAY_FRONT + Workpiece.BESTECKEINSATZ_TIEFE          # 276
+Z_TRAY = H - Workpiece.BESTECKEINSATZ_HOEHE                          # 40: Unterkante
+HOOK_HEIGHT = Workpiece.BESTECKEINSATZ_EINRASTER                     # 6: Höhe der Nasen
+HOOK_WIDTH = T + PLAY                                                # 4: Nase reicht über die Wand
+DIVIDERS = [Y_TRAY_FRONT + pos for pos in Workpiece.BESTECKEINSATZ_POS_TRENNWAND]  # 74, 146,5, 219
+
 # Baugruppen: Ordner in FreeCAD
 GROUPS = {
     # Baugruppe  Name in FreeCAD
     "body":      "Schubladenkörper",
     "front":     "Front",
+    "tray":      "Besteckeinsatz",
 }
 
 # Platten als Quader an der Endposition, je von (x, y, z) bis (x, y, z). Eine Platte aus mehreren
@@ -80,7 +94,25 @@ PLATES = {
     "left_end":    ("front", "Front Stirnseite links",                                     [((0,               0,            0), (T,           Y_FRONT,  Z_FRONT))]),
     "right_end":   ("front", "Front Stirnseite rechts",                                    [((X_FRONT - T,     0,            0), (X_FRONT,     Y_FRONT,  Z_FRONT))]),
     "cover":       ("front", "Front Deckel",                                               [((0,               0,  Z_FRONT - T), (X_FRONT,     Y_FRONT,  Z_FRONT))]),
+    "tray_base":   ("tray",  "Besteckträger Grundplatte",                                  [((X_TRAY_LEFT,     Y_TRAY_FRONT,     Z_TRAY), (X_TRAY_RIGHT,     Y_TRAY_BACK,      Z_TRAY + T))]),
+    "tray_left":   ("tray",  "Besteckträger Linke Seitenwand",                             [((X_TRAY_LEFT,     Y_TRAY_FRONT,     Z_TRAY), (X_TRAY_LEFT + T,  Y_TRAY_BACK,      H))]),
+    "tray_right":  ("tray",  "Besteckträger Rechte Seitenwand",                            [((X_TRAY_RIGHT - T, Y_TRAY_FRONT,    Z_TRAY), (X_TRAY_RIGHT,     Y_TRAY_BACK,      H))]),
+    "tray_front":  ("tray",  "Besteckträger Vordere Seitenwand",                           [((X_TRAY_LEFT,     Y_TRAY_FRONT,     Z_TRAY), (X_TRAY_RIGHT,     Y_TRAY_FRONT + T, H)),
+                                                                                            ((X_TRAY_LEFT - HOOK_WIDTH, Y_TRAY_FRONT, H - HOOK_HEIGHT), (X_TRAY_LEFT, Y_TRAY_FRONT + T, H)),
+                                                                                            ((X_TRAY_RIGHT,    Y_TRAY_FRONT,     H - HOOK_HEIGHT), (X_TRAY_RIGHT + HOOK_WIDTH, Y_TRAY_FRONT + T, H))]),
+    "tray_back":   ("tray",  "Besteckträger Hintere Seitenwand",                           [((X_TRAY_LEFT,     Y_TRAY_BACK - T,  Z_TRAY), (X_TRAY_RIGHT,     Y_TRAY_BACK,      H)),
+                                                                                            ((X_TRAY_LEFT - HOOK_WIDTH, Y_TRAY_BACK - T, H - HOOK_HEIGHT), (X_TRAY_LEFT, Y_TRAY_BACK, H)),
+                                                                                            ((X_TRAY_RIGHT,    Y_TRAY_BACK - T,  H - HOOK_HEIGHT), (X_TRAY_RIGHT + HOOK_WIDTH, Y_TRAY_BACK, H))]),
+} | {
+    f"divider_{i}": ("tray", f"Besteckträger Unterteiler {i}",                            [((X_TRAY_LEFT,     y,                Z_TRAY), (X_TRAY_RIGHT,     y + T,            H))])
+    for i, y in enumerate(DIVIDERS, start=1)
 }
+
+
+def make_box(low: tuple, high: tuple) -> Part.Shape:
+    """Quader von Ecke low bis Ecke high (je x, y, z)."""
+    size = [h - l for l, h in zip(low, high)]
+    return Part.makeBox(size[0], size[1], size[2], App.Vector(*low))
 
 
 # ---- Ausschnitte in der Front ----------------------------------------------------------------------
@@ -131,6 +163,12 @@ CUTOUTS = (
     ("inner_panel",  "Griffmulde",                  handle_recess(Y_FRONT - T - 1, Y_FRONT + 1)),
     ("outer_panel",  "Schlitz für den Drücker",     push_button_slot(-1, T + 1)),
     ("inner_panel",  "Aussparung für den Drücker",  push_button_inner_cutout(Y_FRONT - T - 1, Y_FRONT + 1)),
+) + tuple(
+    # Aussparungen oben in Trennwand und rechter Seitenwand, in denen die Nasen des Besteckeinsatzes
+    # hängen: so breit wie die Wand des Besteckeinsatzes plus Spiel auf beiden Seiten.
+    (wall, f"Aussparung für die {side} Nase", make_box((x - T - 1, y - PLAY, H - HOOK_HEIGHT), (x + 1, y + T + PLAY, H + 1)))
+    for wall, x in (("partition", X_PARTITION), ("right_side", X_RIGHT))
+    for side, y in (("vordere", Y_TRAY_FRONT), ("hintere", Y_TRAY_BACK - T))
 )
 
 # Teile, die (noch) nicht aus Quadern bestehen, sondern aus dem bestehenden Code kommen
@@ -183,16 +221,29 @@ JOINTS = (
     ("inner_panel",  "left_side",   WIDE),     # T-Stoss: Wände greifen in die Rückseite der Front
     ("inner_panel",  "partition",   WIDE),
     ("inner_panel",  "right_side",  WIDE),
+    # Besteckeinsatz: an der Grundplatte (Länge und Breite) 12 mm, an den 45 mm hohen Kanten 6 mm;
+    # Grundplatte und Seitenwände laufen durch
+    ("tray_base",    "tray_front",  WIDE),
+    ("tray_base",    "tray_back",   WIDE),
+    ("tray_base",    "tray_left",   WIDE),
+    ("tray_base",    "tray_right",  WIDE),
+    ("tray_base",    "divider_1",   WIDE),     # T-Stoss: Unterteiler stehen auf der Grundplatte
+    ("tray_base",    "divider_2",   WIDE),
+    ("tray_base",    "divider_3",   WIDE),
+    ("tray_front",   "tray_left",   NARROW),
+    ("tray_front",   "tray_right",  NARROW),
+    ("tray_back",    "tray_left",   NARROW),
+    ("tray_back",    "tray_right",  NARROW),
+    ("tray_left",    "divider_1",   NARROW),   # T-Stoss: Unterteiler greifen durch die Seitenwände
+    ("tray_right",   "divider_1",   NARROW),
+    ("tray_left",    "divider_2",   NARROW),
+    ("tray_right",   "divider_2",   NARROW),
+    ("tray_left",    "divider_3",   NARROW),
+    ("tray_right",   "divider_3",   NARROW),
 )
 
 NAMES = {key: name for key, (_, name, _) in PLATES.items()} | {key: name for key, (_, name) in OTHER_PARTS.items()}
 GROUP_OF = {key: group for key, (group, _, _) in PLATES.items()} | {key: group for key, (group, _) in OTHER_PARTS.items()}
-
-
-def make_box(low: tuple, high: tuple) -> Part.Shape:
-    """Quader von Ecke low bis Ecke high (je x, y, z)."""
-    size = [h - l for l, h in zip(low, high)]
-    return Part.makeBox(size[0], size[1], size[2], App.Vector(*low))
 
 
 def make_parts() -> dict:

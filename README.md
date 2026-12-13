@@ -97,9 +97,9 @@ Der Start wird auf einen Ablauf **ohne FreeCAD-Fenster** umgestellt:
 
 **Prototyp** (Branch `experiment/prototype`): `scripts/prototype.py` baut den Schubladenkörper
 (Grundplatte und sieben Wände) und die Front (fünf Platten mit Griffmulde und Drücker-Aussparungen,
-dazu der Drücker), noch ohne Besteckeinsatz, nach dem neuen Verfahren. Es prüft das Ergebnis,
-vergleicht die Lage der Teile mit dem bestehenden Modell und schreibt
-`output/prototype/prototype.FCStd` sowie eine DXF- und SVG-Datei pro Teil. Ohne Fenster, etwa 20 s:
+dazu der Drücker) und den Besteckeinsatz (acht Platten) nach dem neuen Verfahren. Es prüft das
+Ergebnis, vergleicht die Lage der Teile mit dem bestehenden Modell und schreibt
+`output/prototype/prototype.FCStd` sowie eine DXF- und SVG-Datei pro Teil. Ohne Fenster, etwa 35 s:
 
 ```
 "C:\Program Files\FreeCAD 26.3\bin\python.exe" scripts\prototype.py

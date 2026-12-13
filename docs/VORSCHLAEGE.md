@@ -274,12 +274,43 @@ for name, shape in plates.items():
     Verworfene Alternativen: ein einzelner Zapfen über die freien 9 mm oder kurze Kanten nur über
     ihre freie Länge einteilen.
 
+**Schritt 3: Besteckeinsatz (2026-12-12)**
+- Acht Platten: Grundplatte, linke und rechte Seitenwand, vordere und hintere Seitenwand,
+  drei Unterteiler. Vorder- und Hinterwand haben oben links und rechts je eine Nase (4 × 6 mm),
+  als zusätzliche Quader derselben Platte. 17 neue Verbindungen: an der Grundplatte (Länge 260 mm
+  und Breite 245 mm) 12 mm, an den 45 mm hohen Kanten 6 mm. Der bestehende Code verwendet überall
+  6 mm; mit 12 mm an der Grundplatte verschwinden die meisten Stufen (siehe Befund unten).
+  Die Unterteiler stehen auf der Grundplatte und greifen durch die Seitenwände
+  (T-Verbindungen, die durchgehende Platte zuerst).
+- Neu im Schubladenkörper: die Aussparungen oben in Trennwand und rechter Seitenwand, in denen die
+  Nasen hängen (5 × 6 mm, Wanddicke plus 1 mm Spiel auf beiden Seiten). Sie fehlten im Prototyp
+  bisher.
+- Alle 22 Teile liegen wie im bestehenden Modell (Abweichung 0,0000 mm). Fehler Nr. 7
+  (Grundplatte × hintere Seitenwand) tritt nicht auf.
+- Laufzeit etwa 35 s (vorher 18 s); mit 6 mm an der Grundplatte waren es etwa 60 s.
+- **Befund: kurze Kanten unter 3 mm** (nachgemessen am fertigen Modell, noch nicht entschieden).
+  Sie entstehen dort, wo sich Einteilungen verschiedener Verbindungen treffen:
+  - ~~Unterteiler 2 und 3: Stufen von 0,5, 1,0 und 2,0 mm am unteren Zapfen in den Seitenwänden.~~
+    Mit 6 mm fiel die Grenze zwischen zwei Fingern der Verbindung Grundplatte × Seitenwand mitten
+    in den Unterteiler (bei y = 149 bzw. 221). **Behoben** durch 12 mm entlang der Länge: Alle drei
+    Unterteiler liegen jetzt innerhalb eines Fingers. Das passt für diese Positionen, ist aber keine
+    allgemeine Regel; verschiebt man die Unterteiler, kann die Stufe wieder auftreten.
+  - ~~Unterteiler (alle): Stufe von 2,5 mm unten an beiden Enden~~ (Endstück der Grundplatte
+    5,5 mm, davon 3 mm in der Seitenwand). **Behoben** durch 12 mm auch entlang der Breite:
+    Endstück 8,5 mm, sichtbar bleiben 5,5 mm.
+  - Vorder- und Hinterwand des Besteckeinsatzes: Stufe von 1,5 mm unter den Nasen (oberstes
+    Endstück beginnt bei z = 77,5, die Nase bei z = 79).
+  - Front-Stirnseiten: Stufe von 1,0 mm oben und unten (Endstück 4 mm, davon 3 mm in Grundplatte
+    bzw. Deckel).
+  - Schubladenkörper: Stufen von 1,2 und 1,8 mm am T-Stoss mittlere Rückseite × Linke Seitenwand
+    der rechten Verlängerung.
+
 **Noch nicht enthalten** (für den weiteren Neuaufbau):
 - `FINGER_UEBERSTAND` (Aussparungen 0,2 mm tiefer als die Materialdicke) und Laserkorrektur
   (`makeOffset2D(LASER_DURCHMESSER / 2)`).
 - ~~Front (Schritt 2).~~ **Umgesetzt**, siehe oben; offen bleiben die Schraubenlöcher und der
   Drücker als eigenes Teil nach dem neuen Verfahren.
-- Besteckeinsatz (Schritt 3).
+- ~~Besteckeinsatz (Schritt 3).~~ **Umgesetzt**, siehe oben.
 - Kontrolle der DXF-Dateien im Laser-Programm und Ansicht in FreeCAD (`prototype.FCStd`).
 - Besprochen 2026-12-12, vorerst nicht umgesetzt:
   - `finger_joint` setzt achsparallele Platten voraus (Bounding Box der Überlappung). Robuster

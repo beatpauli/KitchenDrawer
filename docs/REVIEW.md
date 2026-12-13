@@ -65,6 +65,8 @@ Besteckträger Grundplatte × Besteckträger Hintere Seitenwand: 1075,500 mm³ b
 y 273–276, z 40–43. Etwa die Hälfte der Verbindung (233,6 × 3 × 3 mm = 2102 mm³) überlappt:
 Finger und Aussparungen der beiden Teile liegen an dieser Kante an denselben Stellen.
 - **Fix:** `PartIdentifier` bzw. Fingerausschnitte an dieser Kante der beiden Teile prüfen.
+- Im Prototyp (2026-12-12) tritt der Fehler nicht auf: Dort entstehen beide Seiten einer Verbindung
+  aus denselben Stücken.
 
 ## Hinweise zur Migration
 
