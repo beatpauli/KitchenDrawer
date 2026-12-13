@@ -1,8 +1,9 @@
 # Code-Review: Branch `migration/freecad-26.3`
 
 Stand: 2026-12-09, Commit `8ad015f`. Nur durch Lesen geprüft, nicht in FreeCAD 26.3 ausgeführt.
-Fehler 1 und 2 sind behoben (Commit `e9089d6`, PR #3); der Rest ist noch offen.
-`Clone_Convert.py` wurde inzwischen gelöscht; die Punkte dazu sind damit erledigt.
+**Stand 2026-12-13:** Alle neun Fehler sind erledigt. Bei den Hinweisen und der Wartbarkeit ist
+jeder Punkt markiert: ✅ erledigt, ➖ entfallen (Datei oder Code gibt es nicht mehr) oder offen.
+`Clone_Convert.py` wurde inzwischen gelöscht; die Punkte dazu sind damit entfallen.
 Fehler 1–4 und die übrigen Abschnitte verwenden die damaligen Klassen- und Dateinamen; seit der
 Umbenennung (2026-12-11) gelten die neuen Namen, Zuordnung in `CLAUDE.md`. Seit der Umstellung auf
 den Neuaufbau (2026-12-13) gibt es die meisten dieser Klassen nicht mehr; geblieben sind
@@ -122,47 +123,52 @@ Schreibweise. `check.py` meldet deshalb auf `main` zehn „neue Teile“, neun f
 
 ## Hinweise zur Migration
 
-- PySide-Wrapper, `exec()`, `fitAll()` und Signal-Umstellung per Lambda sind korrekt. In
+- ➖ PySide-Wrapper, `exec()`, `fitAll()` und Signal-Umstellung per Lambda sind korrekt. In
   `Clone_Convert.py` sind keine Qt5-Aufrufe (`SIGNAL`, `exec_`, `QObject.connect`) mehr übrig.
-- Versionsprüfung (`Clone_Convert.py:21`): Tupel-Vergleich richtig. `int()` würde bei
+  *Entfallen: `Clone_Convert.py` gelöscht.*
+- ➖ Versionsprüfung (`Clone_Convert.py:21`): Tupel-Vergleich richtig. `int()` würde bei
   Versionsangaben wie `"3dev"` scheitern (bei offiziellen Releases kein Problem).
+  *Entfallen: `Clone_Convert.py` gelöscht.*
 - `QT_PLUGIN_PATH`-Workaround:
-  - steht doppelt in `main.py` und `main_print.py` → in ein Modul auslagern (z. B. `freecad_env.py`);
-  - wegen `setdefault` wirkungslos, wenn die Variable schon gesetzt ist; falls gewollt, im
-    Kommentar festhalten.
-- Kommentar in `notebook.py` (FreeCAD entfernt `math` aus dem Namensraum): ungewöhnlich,
+  - ➖ steht doppelt in `main.py` und `main_print.py` → in ein Modul auslagern (z. B.
+    `freecad_env.py`). *Entfallen: `main_print.py` gelöscht, er steht nur noch in `main.py`.*
+  - **Offen:** wegen `setdefault` wirkungslos, wenn die Variable schon gesetzt ist; falls gewollt,
+    im Kommentar festhalten (`scripts/main.py`).
+- ✅ Kommentar in `notebook.py` (FreeCAD entfernt `math` aus dem Namensraum): ungewöhnlich,
   `workpiece.py` importiert `math` problemlos vor FreeCAD. Issue-Nummer ergänzen oder streichen.
   Nebenbei: `v1.normalize()` verändert `v1` selbst.
   **Korrektur (2026-12-11):** Der Kommentar war richtig. Beim ersten Lauf von `scripts/check.py`
   fehlte das vorher importierte Modul `time` nach `import FreeCAD` (gilt für das Hauptskript, nicht
   für importierte Module wie `workpiece.py`). `notebook.py` ist inzwischen gelöscht; die Regel steht
   in `CLAUDE.md` und `docs/PRUEFUNG.md`.
-- `.idea/vcs.xml` neu im Commit; `.idea/` steht nicht in `.gitignore`.
+- ✅ `.idea/vcs.xml` neu im Commit; `.idea/` steht nicht in `.gitignore`.
+  *Erledigt: `.idea/` steht in `.gitignore` und ist nicht mehr im Repository.*
 
 ## Wartbarkeit (optional)
 
-- `main.py`: derselbe 8-Zeilen-Block 13× (plus 9 auskommentierte). Hilfsfunktion:
-  ```python
-  def add_part(doc, part):
-      part.draw()
-      shape = part.extrude(part.shapes[part.name])
-      shape.Placement = shape.Placement.multiply(part.move_to_final_position())
-      doc.addObject("Part::Feature", part.name).Shape = shape
-  ```
-  Teile als Liste; Besteckeinsatz per Flag statt auskommentiert.
-- `Pushbutton.draw_outline`: 12× dasselbe `_round_vertex`-Muster → Schleife über Punkt- und
-  Radius-Liste.
-- `_round_vertex`: `assert` (mit `python -O` abgeschaltet) durch `ValueError` ersetzen;
-  `delta_length` wird in `workpiece.py:224` doppelt berechnet.
-- `START_VECTOR` ist ein veränderbarer `App.Vector` auf Klassenebene; `v01 = self.START_VECTOR`
+Seit der Umstellung auf den Neuaufbau (2026-12-13) betreffen die offenen Punkte nur noch die drei
+Klassen in `drawer/front/` und `_round_vertex` in `drawer/workpiece.py`, das sie verwenden.
+
+- ➖ `main.py`: derselbe 8-Zeilen-Block 13× (plus 9 auskommentierte). Hilfsfunktion `add_part`,
+  Teile als Liste, Besteckeinsatz per Flag statt auskommentiert.
+  *Entfallen: `main.py` ruft `build_parts()` auf; Teile stehen als Tabellen in `drawer/model.py`,
+  der Besteckeinsatz wird über `GROUPS` gewählt.*
+- **Offen:** `PushButton.draw_outline`: 12× dasselbe `_round_vertex`-Muster (seit Fehler Nr. 6
+  10×, zwei Ecken ohne Rundung) → Schleife über Punkt- und Radius-Liste.
+- **Offen:** `_round_vertex`: `assert` (mit `python -O` abgeschaltet) durch `ValueError` ersetzen.
+  ➖ `delta_length` doppelt berechnet: trifft nicht zu, die vier Zweige rechnen es je einmal.
+- **Offen:** `START_VECTOR` ist ein veränderbarer `App.Vector` auf Klassenebene; `v01 = self.START_VECTOR`
   ist keine Kopie. Eine Zuweisung wie `v01.x = …` würde alle Teile verschieben.
 - Aufräumen:
-  - ungenutzte Imports (`FrontPatern`, `Cutlery*` in `main_print.py`; `Draft`, `Sketcher`, `Gui`
-    in `pushbuttom.py` / `front_patern.py`);
-  - toter Code nach `sys.exit(...)`;
-  - falsche Kommentare ("Do nothing" in `move()`, "Drehe 180°" bei 45° in `front_patern.py:148`);
-  - Tippfehler in Dateinamen (`pushbuttom`, `patern`).
+  - ungenutzte Imports: ➖ `FrontPatern`, `Cutlery*` in `main_print.py` (gelöscht);
+    **offen:** `Draft`, `Sketcher`, `FreeCADGui as Gui` in `front/push_button.py`,
+    `front/push_button_cutout.py` und `front/handle_recess.py`;
+  - ✅ toter Code nach `sys.exit(...)`: keiner mehr vorhanden;
+  - falsche Kommentare: **offen:** „Do nothing“ in `move()` und `move_to_final_position()` der drei
+    Klassen in `drawer/front/`; ➖ „Drehe 180°“ bei 45° in `front_patern.py:148` (gelöscht);
+  - ✅ Tippfehler in Dateinamen (`pushbuttom`, `patern`): mit der Umbenennung behoben.
 
 ## Empfehlung
 
-~~Vor dem Merge **1** und **2** beheben (je eine Zeile)~~ – erledigt. Rest bei Gelegenheit.
+~~Vor dem Merge **1** und **2** beheben (je eine Zeile)~~ – erledigt. Alle Fehler sind behoben
+(2026-12-13). Die offenen Punkte zur Wartbarkeit bei Gelegenheit.

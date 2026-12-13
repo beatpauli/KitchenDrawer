@@ -26,12 +26,13 @@ statt Klassen; geblieben sind `front.HandleRecess`, `front.PushButtonCutout` und
 - **Kein Präfix pro Baugruppe im Klassennamen** (nicht `CutleryTrayBasePlate`). Stattdessen ein
   Unterpaket pro Baugruppe in `drawer/`; der Ordner liefert den Zusammenhang:
   `drawer/body/` (Schubladenkörper), `drawer/front/` (Front inkl. Drücker),
-  `drawer/cutlery_tray/` (Besteckeinsatz). In `PARTS`: `body.BasePlate`, `cutlery_tray.Divider`.
+  `drawer/cutlery_tray/` (Besteckeinsatz). Damals in `PARTS`: `body.BasePlate`,
+  `cutlery_tray.Divider`. Seit der Umstellung gibt es nur noch `drawer/front/`.
 - Gleiche Klassennamen in verschiedenen Unterpaketen sind erlaubt (`body.BasePlate`, `cutlery_tray.BasePlate`).
 - Durchgängige Begriffe: `Wall` für Wände, `Back` für hinten (nicht `Rear`), `Panel` für die
   Front-Platten, `Cutout`/`Recess` für Ausschnitte, `SideWall` statt `Sidewall`.
 - Dateiname = Klassenname in snake_case (`LeftSideWall` → `left_side_wall.py`).
-- Die Bauteilnamen in FreeCAD (deutsch, letzte Spalte von `PARTS`) ändern sich dabei nicht.
+- Die Bauteilnamen in FreeCAD (deutsch, heute in `PLATES` und `OTHER_PARTS`) ändern sich dabei nicht.
 
 Zuordnung bisher → neu (für alte Commits und `docs/REVIEW.md`):
 
@@ -62,7 +63,8 @@ Zuordnung bisher → neu (für alte Commits und `docs/REVIEW.md`):
 | `CutleryTrayBackSidewall`        | `cutlery_tray.BackWall`              | Hintere Seitenwand                        |
 | `CutleryTrayDivider`             | `cutlery_tray.Divider`               | Unterteiler                               |
 
-Nach dem Umbenennen bestand `scripts/check.py` ohne Referenzänderung.
+Die Geometrie blieb beim Umbenennen gleich. Die Bauteilnamen wurden dabei aber teilweise
+kleingeschrieben, ohne die Referenz nachzuführen (`docs/REVIEW.md` Nr. 9, erledigt).
 
 ## Git
 
@@ -71,7 +73,7 @@ Nach dem Umbenennen bestand `scripts/check.py` ohne Referenzänderung.
 - **Nach grösseren, abgeschlossenen Änderungen ein Tag setzen**, wenn `check.py` besteht:
   annotiert, fortlaufend nummeriert, Beschreibung deutsch (`git tag -a v0.4 -m "…"`).
   `v1.0` erst, wenn die Schublade gebaut ist. Bisher: `v0.1` FreeCAD 0.21, `v0.2` Migration auf
-  26.3, `v0.3` Prüfskript.
+  26.3, `v0.3` Prüfskript, `v0.4` Klassen umbenannt, `v0.5` Neuaufbau (`git tag -n1` zeigt alle).
 - **Branch nur für Experimente**, bei denen offen ist, ob sie funktionieren (z. B. Prototyp für den
   Neuaufbau). Zusammenführen lokal (`git merge`), kein Pull Request, ausser er wird ausdrücklich
   gewünscht. Auf Wunsch vorher ein Review mit `/code-review`.

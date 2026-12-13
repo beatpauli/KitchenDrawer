@@ -1,4 +1,4 @@
-"""Muster auf der Vorderseite der Front (Neuaufbau, ersetzt später front/pattern.py).
+"""Muster auf der Vorderseite der Front (Neuaufbau, hat front/pattern.py ersetzt).
 
 Das Muster besteht aus gleichen Elementen in einem Raster. Ein Element ist ein Ornament aus Linien
 gleicher Breite (2,5 mm) in einem Quadrat von 32 mm:
@@ -15,8 +15,8 @@ Nebeneinanderliegende Elemente teilen sich ihre Randlinie: Ein Element beginnt a
 32 − 2,5 = 29,5 mm. Aus der Front geschnitten wird das Inverse, die Flächen zwischen den Linien.
 
 Alles wird flach in der xy-Ebene gezeichnet; der Aufrufer stellt die Löcher in die Ebene der Platte.
-Masse wie in der bestehenden Klasse front.Pattern; die Löcher sind Loch für Loch dieselben
-(verglichen 2026-12-13).
+Masse wie in der früheren Klasse front.Pattern (mit der Umstellung entfernt); die Löcher waren
+Loch für Loch dieselben (verglichen 2026-12-13).
 """
 import math
 

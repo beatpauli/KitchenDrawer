@@ -133,7 +133,7 @@ def through_front(face: Part.Face, y_from: float, y_to: float) -> Part.Shape:
 
 
 def handle_recess(y_from: float, y_to: float) -> Part.Shape:
-    """Griffmulde: Langloch 112 × 26 mm (Kontur aus der bestehenden Klasse HandleRecess)."""
+    """Griffmulde: Langloch 112 × 26 mm (Kontur aus der Klasse front.HandleRecess)."""
     face = HandleRecess("Griffmulde").draw_handle_shape(HandleRecess.AUSSPARUNG_BREITE, HandleRecess.AUSSPARUNG_HOEHE)
     face.translate(App.Vector(Workpiece.GRIFF_X_POS, Workpiece.GRIFF_Y_POS, 0))
     return through_front(face, y_from, y_to)
