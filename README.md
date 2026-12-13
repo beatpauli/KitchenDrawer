@@ -105,6 +105,8 @@ Ergebnis, vergleicht die Lage der Teile mit dem bestehenden Modell und schreibt
 "C:\Program Files\FreeCAD 26.3\bin\python.exe" scripts\prototype.py
 ```
 
+Mit `--pattern` wird zusätzlich das Muster aus der Vorderseite der Front geschnitten (etwa 90 s).
+
 Details, weitere Pläne (Ordnerstruktur, Prüfskript, Neuaufbau mit automatischen
 Fingerverbindungen) und Begründungen: [`docs/VORSCHLAEGE.md`](docs/VORSCHLAEGE.md).
 Offene Befunde aus dem Code-Review: [`docs/REVIEW.md`](docs/REVIEW.md).

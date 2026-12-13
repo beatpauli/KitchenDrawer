@@ -318,6 +318,28 @@ for name, shape in plates.items():
       querstehende Platte; die relevante Länge hilft hier nicht, nur eine andere Fingerbreite oder
       eine verschobene Einteilung.
 
+**Muster auf der Vorderseite (2026-12-13)**
+- Das Muster (`front.Pattern`, 15 × 3 Elemente, Linien 2,5 mm, Elemente alle 29,5 mm, Feld
+  440 × 86 mm mittig auf der Vorderseite) ist im bestehenden Code auskommentiert, weil es zu lange
+  dauert: allein das Zeichnen etwa 48 s (45 Elemente mit je rund 15 Booleschen Operationen, dann
+  einzeln vereinigt).
+- Im Prototyp mit der Option `--pattern` (Entscheid 2026-12-13: nur auf Wunsch, damit der normale
+  Lauf schnell bleibt). Ausgeschnitten wird das Inverse, die Flächen zwischen den Linien.
+- **Schneller Aufbau** (`pattern_holes`): die Löcher einer Zelle einmal berechnen (aus einem
+  3 × 3-Feld mit dem bestehenden Code), über das Feld verschieben, auf das Feld zuschneiden. Etwa
+  7 s statt 48 s; Loch für Loch dasselbe Ergebnis wie der bestehende Code (870 Löcher, gleiche
+  Lage und Fläche).
+- **Ausschneiden** aus der Vorderseite: etwa 35 s, als letzter Schritt nach den Verbindungen, weil
+  jede weitere Operation an einer Platte mit über 800 Löchern spürbar länger dauert. Getestet und
+  langsamer: Platte direkt aus Umriss und Lochkonturen aufbauen (etwa 50 s), Feld durch eine
+  gelochte Platte ersetzen (etwa 136 s).
+- Gesamtlaufzeit mit Muster etwa 90 s (ohne etwa 27 s). Die Prüfung der Überschneidungen
+  überspringt jetzt Paare, deren Bounding Boxes sich nicht berühren.
+- Dabei gefunden: Fehler Nr. 8 in `docs/REVIEW.md` (Umriss um den Drücker-Schlitz nicht
+  zentriert); im Prototyp korrigiert. Damit 871 statt 870 Löcher mit 11 272,7 mm².
+- Reste unter 0,5 mm² vom Zuschneiden fallen weg (ein Rest von 0,12 × 0,05 mm am Rand um die
+  Griffmulde); das kleinste Loch des Musters selbst hat 1,08 mm².
+
 **Noch nicht enthalten** (für den weiteren Neuaufbau):
 - `FINGER_UEBERSTAND` (Aussparungen 0,2 mm tiefer als die Materialdicke) und Laserkorrektur
   (`makeOffset2D(LASER_DURCHMESSER / 2)`).

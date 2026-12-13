@@ -68,6 +68,15 @@ Finger und Aussparungen der beiden Teile liegen an dieser Kante an denselben Ste
 - Im Prototyp (2026-12-12) tritt der Fehler nicht auf: Dort entstehen beide Seiten einer Verbindung
   aus denselben Stücken.
 
+### 8. Umriss um den Drücker-Schlitz nicht zentriert (`front/push_button_cutout.py`)
+Gefunden 2026-12-13 beim Einbau des Musters in den Prototyp. `PushButtonCutout.draw_outline`
+zeichnet den Umriss (Langloch 19 × 9 mm), um den das Muster einen Rand frei lässt, ab dem
+Mittelpunkt des Schlitzes nach rechts: Er reicht von x −4,5 bis +14,5 mm statt von −9,5 bis
++9,5 mm. Der Schlitz (−5 bis +5 mm) ragt links aus dem Umriss; Löcher des Musters schneiden in den
+Schlitz. Im bestehenden Modell wirkungslos, weil das Muster dort auskommentiert ist.
+- **Fix:** Umriss um die Hälfte seines geraden Stücks (5 mm) nach links verschieben. Im Prototyp
+  so umgesetzt (`pattern_holes` in `scripts/prototype.py`).
+
 ## Hinweise zur Migration
 
 - PySide-Wrapper, `exec()`, `fitAll()` und Signal-Umstellung per Lambda sind korrekt. In

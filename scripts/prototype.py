@@ -1,11 +1,13 @@
-"""Prototyp für den Neuaufbau: Schubladenkörper und Front.
+"""Prototyp für den Neuaufbau: Schubladenkörper, Front und Besteckeinsatz.
 
 Experiment (Branch experiment/prototype), siehe docs/VORSCHLAEGE.md, Abschnitt „Prototyp“.
 Platten als Quader an der Endposition, Ausschnitte (Griffmulde, Drücker) abziehen, Finger aus den
-Überlappungen (drawer/joints.py), dann prüfen, mit dem bestehenden Modell vergleichen, als
-FreeCAD-Datei speichern und flach als DXF/SVG exportieren. Läuft ohne Fenster.
+Überlappungen (drawer/joints.py), auf Wunsch das Muster aus der Vorderseite schneiden, dann
+prüfen, mit dem bestehenden Modell vergleichen, als FreeCAD-Datei speichern und flach als DXF/SVG
+exportieren. Läuft ohne Fenster.
 
-Aufruf:  "C:\\Program Files\\FreeCAD 26.3\\bin\\python.exe" scripts\\prototype.py
+Aufruf:  "C:\\Program Files\\FreeCAD 26.3\\bin\\python.exe" scripts\\prototype.py [--pattern]
+  --pattern  Muster aus der Vorderseite der Front schneiden (dauert etwa 65 s länger)
 """
 import FreeCAD as App  # zuerst importieren, siehe CLAUDE.md
 
@@ -21,7 +23,7 @@ PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_DIR)
 
 from drawer.flat import export_flat, flatten  # noqa: E402
-from drawer.front import HandleRecess, PushButton  # noqa: E402
+from drawer.front import HandleRecess, Pattern, PushButton, PushButtonCutout  # noqa: E402
 from drawer.joints import VOLUME_TOL, finger_layout, join_all  # noqa: E402
 from drawer.model import PARTS, build_part  # noqa: E402
 from drawer.workpiece import Workpiece  # noqa: E402
@@ -29,6 +31,7 @@ from drawer.workpiece import Workpiece  # noqa: E402
 OUTPUT_DIR = os.path.join(PROJECT_DIR, "output", "prototype")
 FCSTD_FILE = os.path.join(OUTPUT_DIR, "prototype.FCStd")
 REFERENCE_FILE = os.path.join(PROJECT_DIR, "tests", "reference.json")
+PATTERN_OPTION = "--pattern"
 BOUND_BOX_TOL = 1e-3  # zulässige Abweichung der Lage gegenüber dem bestehenden Modell (mm)
 
 # Masse aus workpiece.py, damit der Prototyp mit dem bestehenden Modell vergleichbar ist.
@@ -154,6 +157,97 @@ def push_button_inner_cutout(y_from: float, y_to: float) -> Part.Shape:
     face = Part.makePlane(width, T, App.Vector(x - width / 2, y - T / 2, 0))
     return through_front(face, y_from, y_to)
 
+
+
+# ---- Muster auf der Vorderseite --------------------------------------------------------------------
+PATTERN_COLUMNS, PATTERN_ROWS = 15, 3   # Elemente nebeneinander und übereinander (wie im bestehenden Code)
+MIN_HOLE_AREA = 0.5                     # mm²: kleinere Reste vom Zuschneiden weglassen (kleinstes Loch
+                                        # des Musters: 1,08 mm²)
+
+
+def pattern_holes() -> Part.Shape:
+    """Löcher des Musters auf der Vorderseite, flach in der xy-Ebene (x = Breite, y = Höhe der Front).
+
+    Das Muster (front.Pattern) besteht aus gleichen Elementen in einem Raster: Jedes Element ist ein
+    Ornament aus Linien von 2,5 mm Breite in einem Quadrat von 32 mm. Nebeneinanderliegende Elemente
+    überlappen um eine Linienbreite, sie teilen sich ihre Randlinie; ein Element beginnt deshalb alle
+    32 − 2,5 = 29,5 mm. Aus der Front geschnitten wird das Inverse: alle Flächen zwischen den Linien.
+    Dazu gehören auch die kleinen Lücken dort, wo die abgerundeten Ecken von vier Elementen
+    zusammenstossen.
+
+    Der bestehende Code zeichnet alle 45 Elemente einzeln (je rund 15 Boolesche Operationen),
+    vereinigt sie und zieht sie von einer Rechteckfläche ab: etwa 48 s. Weil das Muster sich alle
+    29,5 mm wiederholt, wiederholen sich auch die Löcher. Es genügt, die Löcher eines einzigen
+    Elements einmal zu berechnen und sie dann nur noch zu verschieben (etwa 7 s). Am 2026-12-13
+    verglichen: Loch für Loch dasselbe Ergebnis wie der bestehende Code (870 Löcher, gleiche Lage
+    und Fläche).
+    """
+    line = Pattern.STRUKTUR_DICKE                               # Linienbreite: 2,5 mm
+    pitch = Pattern.Q1_AUSSEN - line                            # Raster: ein Element alle 29,5 mm
+
+    # 1. Löcher eines Elements bestimmen.
+    #    Der bestehende Code zeichnet ein kleines Feld von 3 × 3 Elementen invers; das dauert nur
+    #    wenige Sekunden. Element (i, j) beginnt dort bei (i × 29,5, j × 29,5). Vom mittleren
+    #    Element (1, 1) nehmen wir die Löcher: Es ist auf allen Seiten von Nachbarn umgeben, seine
+    #    Löcher sehen deshalb genau so aus wie mitten im grossen Feld. Am Rand des kleinen Felds
+    #    wären die Löcher abgeschnitten.
+    #    Welche Löcher gehören zum mittleren Element? Wir nehmen alle, deren Schwerpunkt im
+    #    Quadrat von 29,5 bis 59 mm liegt (x und y), also in einem Rasterfeld:
+    #
+    #       59 ┌──────────────┐   Die Löcher im Inneren des Elements liegen ganz darin.
+    #          │              │   Von den Lücken an den vier Ecken des Elements liegt nur die
+    #          │   Element    │   unten links darin (Schwerpunkt bei 30,75 / 30,75); die anderen
+    #          │    (1, 1)    │   drei gehören zu den Nachbarn rechts, oben und oben rechts.
+    #          │              │   So wird jedes Loch genau einem Element zugeteilt: Beim
+    #     29,5 └──────────────┘   Verschieben entsteht keines doppelt und keines fehlt.
+    #         29,5           59
+    block = Pattern("Musterzelle", 3, 3)
+    block.draw(0, 0, [])                                        # Löcher des 3 × 3-Felds
+    cell = [face for face in block.shapes["Musterzelle"].Faces
+            if pitch <= face.CenterOfMass.x < 2 * pitch and pitch <= face.CenterOfMass.y < 2 * pitch]
+
+    # 2. Die Löcher auf jedes Element des grossen Felds verschieben.
+    #    Das Feld liegt mittig auf der Front. get_dimension() liefert die Fläche innerhalb der
+    #    äusseren Randlinie (15 × 29,5 − 2,5 = 440 mm breit, 3 × 29,5 − 2,5 = 86 mm hoch);
+    #    die Randlinie liegt aussen herum. (x0, y0) ist die linke untere Ecke von Element (0, 0),
+    #    also die Aussenkante der Randlinie: (454 − 440) / 2 − 2,5 = 4,5 mm und
+    #    (98 − 86) / 2 − 2,5 = 3,5 mm, wie im bestehenden Code.
+    #    Element (column, row) beginnt bei (x0 + column × 29,5, y0 + row × 29,5). Die Löcher aus
+    #    Schritt 1 gehören zu einem Element, das bei (29,5, 29,5) beginnt; deshalb wird um eine
+    #    Rasterweite weniger verschoben: (column − 1) und (row − 1).
+    field = Pattern("Muster", PATTERN_COLUMNS, PATTERN_ROWS).get_dimension()
+    x0 = (X_FRONT - field["length"]) / 2 - line
+    y0 = (Z_FRONT - field["width"]) / 2 - line
+    copies = [face.translated(App.Vector(x0 + (column - 1) * pitch, y0 + (row - 1) * pitch, 0))
+              for row in range(PATTERN_ROWS)
+              for column in range(PATTERN_COLUMNS)
+              for face in cell]
+
+    # 3. Auf die Fläche zuschneiden, in der Löcher sein dürfen.
+    #    Das ist die Fläche innerhalb der äusseren Randlinie, ohne einen Rand um Griffmulde und
+    #    Drücker. Die Umrisse dieser Ränder kommen aus den bestehenden Klassen (wie im bestehenden
+    #    Code). Der Umriss um den Drücker ist dort nicht zentriert (Fehler Nr. 8 in
+    #    docs/REVIEW.md): Er beginnt beim Mittelpunkt des Schlitzes statt um ihn herum. Wir
+    #    verschieben ihn deshalb um die Hälfte seines geraden Stücks nach links.
+    #    Wo ein Umriss ein Loch anschneidet, bleibt nur der Teil ausserhalb stehen.
+    handle = HandleRecess("Griffmulde")
+    handle.draw()
+    handle_outline = handle.shapes["outline"]
+    handle_outline.Placement = handle_outline.Placement.multiply(handle.move(Workpiece.GRIFF_X_POS, Workpiece.GRIFF_Y_POS, 0))
+    button = PushButtonCutout("Drückeraussparung")
+    button.draw()
+    button_outline = button.shapes["outline"]                   # Langloch 19 × 9 mm
+    bb = button_outline.BoundBox
+    straight = bb.XLength - bb.YLength                          # gerades Stück zwischen den Rundungen: 10 mm
+    button_outline.Placement = button_outline.Placement.multiply(
+        button.move(Workpiece.DRUECKER_X_POS - straight / 2, Workpiece.DRUECKER_Y_POS, 0))
+    region = Part.makePlane(field["length"], field["width"], App.Vector(x0 + line, y0 + line, 0))
+    region = region.cut(handle_outline).cut(button_outline)
+    holes = Part.makeCompound(copies).common(region)
+
+    # 4. Winzige Reste weglassen, die beim Anschneiden entstehen können (2026-12-13: einer von
+    #    0,12 × 0,05 mm am Rand um die Griffmulde). Der Laser kann sie nicht sinnvoll schneiden.
+    return Part.makeCompound([face for face in holes.Faces if face.Area >= MIN_HOLE_AREA])
 
 # Ausschnitte, die vor dem Verbinden aus den Platten geschnitten werden. Die Körper ragen 1 mm über
 # die Platte hinaus, damit keine hauchdünnen Reste an den Oberflächen stehen bleiben.
@@ -291,8 +385,9 @@ def short_name(key: str) -> str:
     return NAMES[key].removeprefix("Schubladenkörper ")
 
 
-def check(originals: dict, parts: dict) -> tuple:
-    """Prüft das Ergebnis. Gibt (Fehlermeldungen, erlaubte Ausnahmen) zurück."""
+def check(originals: dict, parts: dict, removed_volume: float = 0.0) -> tuple:
+    """Prüft das Ergebnis. Gibt (Fehlermeldungen, erlaubte Ausnahmen) zurück. removed_volume: was
+    nach dem Verbinden noch ausgeschnitten wurde (Muster)."""
     errors, allowed = [], []
 
     # 1. Jedes Teil ist ein gültiger, einzelner Körper
@@ -303,6 +398,8 @@ def check(originals: dict, parts: dict) -> tuple:
     # 2. Keine Teile überlappen sich mehr (auch keine, die in JOINTS fehlen), ausser bekannten
     allowed_volume = 0.0
     for a, b in combinations(parts, 2):
+        if not parts[a].BoundBox.intersect(parts[b].BoundBox):
+            continue  # weit auseinander; spart Zeit, vor allem mit dem Muster
         volume = parts[a].common(parts[b]).Volume
         if volume > VOLUME_TOL:
             reason = ALLOWED_OVERLAPS.get(frozenset((a, b)))
@@ -315,7 +412,7 @@ def check(originals: dict, parts: dict) -> tuple:
     # 3. Kein Material verloren oder doppelt: Summe der Teile = Volumen aller vollen Teile vereinigt
     #    (bekannte Überschneidungen zählen in der Summe doppelt)
     shapes = list(originals.values())
-    expected = shapes[0].fuse(shapes[1:]).Volume
+    expected = shapes[0].fuse(shapes[1:]).Volume - removed_volume
     total = sum(shape.Volume for shape in parts.values()) - allowed_volume
     if abs(total - expected) > 1e-3:
         errors.append(f"Volumen: Summe der Teile {total:.3f} mm³, alle Teile vereinigt {expected:.3f} mm³")
@@ -373,7 +470,8 @@ def save(parts: dict) -> None:
     App.closeDocument(doc.Name)
 
 
-def main() -> int:
+def main(argv: list) -> int:
+    with_pattern = PATTERN_OPTION in argv
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except AttributeError:
@@ -396,13 +494,27 @@ def main() -> int:
         for key in (a, b):
             print(f"      {short_name(key):<42} {describe_fingers(measure_fingers(parts[key], full_overlap))}")
 
+    removed_volume = 0.0
+    if with_pattern:
+        # Erst nach den Verbindungen: Jede Operation an einer Platte mit 870 Löchern dauert länger.
+        pattern_start = time.perf_counter()
+        holes = pattern_holes()
+        panel = parts["outer_panel"]
+        parts["outer_panel"] = panel.cut(through_front(holes, -1, T + 1))
+        removed_volume = panel.Volume - parts["outer_panel"].Volume
+        print(f"\nMuster: {PATTERN_COLUMNS} × {PATTERN_ROWS} Elemente, {len(holes.Faces)} Löcher, "
+              f"{holes.Area:.1f} mm², aus der Vorderseite geschnitten in {time.perf_counter() - pattern_start:.1f} s")
+        if abs(removed_volume - holes.Area * T) > 1e-3:
+            print(f"  FEHLER  Muster: {removed_volume:.3f} mm³ entfernt, erwartet {holes.Area * T:.3f} mm³")
+            return 1
+
     print("\nTeile")
     for key, shape in parts.items():
         bb = shape.BoundBox
         print(f"  {short_name(key):<42} {bb.XLength:6.1f} × {bb.YLength:5.1f} × {bb.ZLength:4.1f} mm, "
               f"{shape.Volume:9.1f} mm³, {len(shape.Faces):3d} Flächen")
 
-    errors, allowed = check(originals, parts)
+    errors, allowed = check(originals, parts, removed_volume)
     errors += compare_with_reference(parts)
     print("\nPrüfung")
     for error in errors:
@@ -428,4 +540,4 @@ def main() -> int:
 
 # freecadcmd führt das Skript nicht als "__main__" aus, sondern unter seinem Dateinamen
 if __name__ in ("__main__", os.path.splitext(os.path.basename(__file__))[0]):
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
