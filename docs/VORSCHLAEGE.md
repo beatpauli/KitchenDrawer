@@ -288,7 +288,7 @@ for name, shape in plates.items():
 - Alle 22 Teile liegen wie im bestehenden Modell (Abweichung 0,0000 mm). Fehler Nr. 7
   (Grundplatte × hintere Seitenwand) tritt nicht auf.
 - Laufzeit etwa 35 s (vorher 18 s); mit 6 mm an der Grundplatte waren es etwa 60 s.
-- **Befund: kurze Kanten unter 3 mm** (nachgemessen am fertigen Modell, noch nicht entschieden).
+- **Befund: kurze Kanten unter 3 mm** (nachgemessen am fertigen Modell; entschieden 2026-12-13, siehe unten).
   Sie entstehen dort, wo sich Einteilungen verschiedener Verbindungen treffen:
   - ~~Unterteiler 2 und 3: Stufen von 0,5, 1,0 und 2,0 mm am unteren Zapfen in den Seitenwänden.~~
     Mit 6 mm fiel die Grenze zwischen zwei Fingern der Verbindung Grundplatte × Seitenwand mitten
@@ -304,6 +304,19 @@ for name, shape in plates.items():
     bzw. Deckel).
   - Schubladenkörper: Stufen von 1,2 und 1,8 mm am T-Stoss mittlere Rückseite × Linke Seitenwand
     der rechten Verlängerung.
+  - **Entschieden 2026-12-13: Die verbleibenden Stufen bleiben, das Ergebnis ist gut genug.**
+    Besprochene, nicht umgesetzte Lösung: die Einteilung nur über die relevante Länge statt über
+    die ganze Kante berechnen.
+    - Stufen am Ende einer Kante (Stirnseiten der Front, senkrechte Ecken des Körpers): relevante
+      Länge = Überlappung ohne das, was auch in einer dritten Platte liegt; automatisch
+      bestimmbar und unabhängig von der Reihenfolge. Beispiel Stirnseite: 92 statt 98 mm,
+      7 + 13 × 6 + 7 mm, sichtbar 7 statt 1 mm.
+    - Stufe unter den Nasen: relevante Länge von der Oberseite der Grundplatte bis unter die Nase
+      (36 statt 45 mm, 3 + 5 × 6 + 3 mm); das Stück darüber ginge an die Platte mit der Nase.
+      Nicht automatisch erkennbar, bräuchte eine Angabe pro Verbindung in `JOINTS`.
+    - Stufe mitten in einer Kante (T-Stoss im Körper): Eine Fingergrenze fällt in eine
+      querstehende Platte; die relevante Länge hilft hier nicht, nur eine andere Fingerbreite oder
+      eine verschobene Einteilung.
 
 **Noch nicht enthalten** (für den weiteren Neuaufbau):
 - `FINGER_UEBERSTAND` (Aussparungen 0,2 mm tiefer als die Materialdicke) und Laserkorrektur
