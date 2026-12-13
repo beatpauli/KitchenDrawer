@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
+<!-- Generiert durch Microsoft Visio 11.0, SVG Export, v1.0 Besteckschublade_Fingerüberstand.svg Fingerüberstand -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ev="http://www.w3.org/2001/xml-events"
+		xmlns:v="http://schemas.microsoft.com/visio/2003/SVGExtensions/" width="11.6929in" height="8.26772in"
+		viewBox="0 0 841.89 595.276" xml:space="preserve" color-interpolation-filters="sRGB" class="st12">
+	<v:documentProperties v:langID="1031" v:viewMarkup="false">
+		<v:userDefs>
+			<v:ud v:nameU="msvNoAutoConnect" v:val="VT0(1):26"/>
+		</v:userDefs>
+	</v:documentProperties>
+
+	<style type="text/css">
+	<![CDATA[
+		.st1 {fill:#d7e3bf;stroke:#000000;stroke-linecap:round;stroke-linejoin:round;stroke-width:0.24}
+		.st2 {fill:#bfcfe2;stroke:#000000;stroke-linecap:round;stroke-linejoin:round;stroke-width:0.24}
+		.st3 {fill:#ff9999;stroke:#000000;stroke-linecap:round;stroke-linejoin:round;stroke-width:0.24}
+		.st4 {fill:#ffffff}
+		.st5 {stroke:#000000;stroke-linecap:round;stroke-linejoin:round;stroke-width:0.24}
+		.st6 {marker-end:url(#mrkr13-19);stroke:#000000;stroke-linecap:round;stroke-linejoin:round;stroke-width:0.24}
+		.st7 {fill:#000000;fill-opacity:1;stroke:#000000;stroke-opacity:1;stroke-width:0.11764705882353}
+		.st8 {fill:#ffffff;stroke:none;stroke-linecap:butt;stroke-width:7.2}
+		.st9 {fill:#000000;font-family:Arial;font-size:0.666664em}
+		.st10 {fill:none;stroke:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:0.72}
+		.st11 {fill:#000000;font-family:Arial;font-size:1.99999em}
+		.st12 {fill:none;fill-rule:evenodd;font-size:12px;overflow:visible;stroke-linecap:square;stroke-miterlimit:3}
+	]]>
+	</style>
+
+	<defs id="Markers">
+		<g id="lend13">
+			<path d="M 3 1 L 0 0 L 3 -1 L 3 1 " style="stroke:none"/>
+		</g>
+		<marker id="mrkr13-19" class="st7" v:arrowType="13" v:arrowSize="1" v:setback="25.5" refX="-25.5" orient="auto"
+				markerUnits="strokeWidth" overflow="visible">
+			<use xlink:href="#lend13" transform="scale(-8.5,-8.5) "/>
+		</marker>
+	</defs>
+	<g v:mID="9" v:index="11" v:groupContext="foregroundPage">
+		<v:userDefs>
+			<v:ud v:nameU="LPrec" v:val="VT0(2):26"/>
+			<v:ud v:nameU="LUnits" v:val="VT0(0):26"/>
+			<v:ud v:nameU="ShowUnits" v:val="VT0(0):26"/>
+		</v:userDefs>
+		<title>Fingerüberstand</title>
+		<v:pageProperties v:drawingScale="39.3701" v:pageScale="196.85" v:drawingUnits="24" v:shadowOffsetX="9"
+				v:shadowOffsetY="-9"/>
+		<v:layer v:name="Kontur" v:index="0"/>
+		<v:layer v:name="Bemaßungen" v:index="1"/>
+		<g id="shape8-1" v:mID="8" v:groupContext="shape" transform="translate(280.63,-109.134)">
+			<title>Tabelle.8</title>
+			<path d="M425.2 595.28 L425.2 453.54 L340.16 453.54 L340.16 496.06 L255.12 496.06 L255.12 453.54 L170.08 453.54 L170.08
+						 496.06 L85.04 496.06 L85.04 453.54 L0 453.54 L0 595.28 L425.2 595.28 Z" class="st1"/>
+		</g>
+		<g id="shape9-3" v:mID="9" v:groupContext="shape" transform="translate(365.669,-208.346)">
+			<title>Tabelle.9</title>
+			<rect x="0" y="552.756" width="85.0394" height="42.5197" class="st2"/>
+		</g>
+		<g id="shape11-5" v:mID="11" v:groupContext="shape" transform="translate(535.748,-208.346)">
+			<title>Tabelle.11</title>
+			<rect x="0" y="552.756" width="85.0394" height="42.5197" class="st2"/>
+		</g>
+		<g id="shape12-7" v:mID="12" v:groupContext="shape" transform="translate(280.63,-250.866)">
+			<title>Tabelle.12</title>
+			<rect x="0" y="588.189" width="85.0394" height="7.08661" class="st3"/>
+		</g>
+		<g id="shape14-9" v:mID="14" v:groupContext="shape" transform="translate(450.709,-250.866)">
+			<title>Tabelle.14</title>
+			<rect x="0" y="588.189" width="85.0394" height="7.08661" class="st3"/>
+		</g>
+		<g id="shape15-11" v:mID="15" v:groupContext="shape" transform="translate(620.787,-250.866)">
+			<title>Tabelle.15</title>
+			<rect x="0" y="588.189" width="85.0394" height="7.08661" class="st3"/>
+		</g>
+		<g id="shape16-13" v:mID="16" v:groupContext="shape" v:layerMember="1" transform="translate(-314.646,344.409) rotate(-90)">
+			<title>Vertikal</title>
+			<desc>Überstand</desc>
+			<v:custProps>
+				<v:cp v:nameU="LPrec" v:lbl="Genauigkeit" v:type="1" v:format="0;0.0;0.00;0.000;0.0000" v:invis="false"
+						v:langID="1031" v:val="VT4(0.00)"/>
+				<v:cp v:nameU="LUnits" v:lbl="Einheiten" v:type="1"
+						v:format="Zeichenblatteinheiten verwenden;-Fuß-Zoll (1&#39;-0&#34;);-Fuß (1,00&#39;);-Zoll;-Fuß (1,00 ft);-Meilen;.Millimeter;.Zentimeter;.Meter;.Kilometer"
+						v:invis="false" v:langID="1031" v:val="VT4(Zeichenblatteinheiten verwenden)"/>
+				<v:cp v:nameU="ShowUnits" v:lbl="Maßeinheitenanzeige" v:type="1"
+						v:format="Maßeinheiten nicht anzeigen;Maßeinheiten anzeigen" v:invis="false" v:langID="1031"
+						v:val="VT4(Maßeinheiten nicht anzeigen)"/>
+				<v:cp v:nameU="Extensions" v:lbl="Erweiterungslinien" v:type="1" v:format="Beide;Nur Ende;Nur Anfang;Ohne"
+						v:invis="true" v:langID="1031" v:val="VT4(Beide)"/>
+				<v:cp v:nameU="Angle" v:lbl="Winkel" v:type="2" v:invis="false" v:langID="1031" v:val="VT0(1.5707963267949):32"/>
+			</v:custProps>
+			<v:userDefs>
+				<v:ud v:nameU="AntiScale" v:val="VT0(0.2):26"/>
+				<v:ud v:nameU="LUnitsFactor" v:val="VT0(0):24"/>
+				<v:ud v:nameU="FormatString" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LengthText" v:val="VT4(0.50)"/>
+				<v:ud v:nameU="Length" v:val="VT0(0.019685039370083):24"/>
+				<v:ud v:nameU="LPFString" v:prompt="Linear Precision Formatting String" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LPrec" v:val="VT0(2):26"/>
+				<v:ud v:nameU="LPrecInd" v:val="VT0(2):26"/>
+				<v:ud v:nameU="LPrecVal" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LUnits" v:val="VT0(0):26"/>
+				<v:ud v:nameU="LUnitsInd" v:prompt="0=Dwg, 1=Arch, 2=Dec Ft, 3+ = other" v:val="VT0(0):26"/>
+				<v:ud v:nameU="LUnitsVal" v:val="VT4(Zeichenblatteinheiten verwenden)"/>
+				<v:ud v:nameU="ShowUnits" v:val="VT0(0):26"/>
+				<v:ud v:nameU="ShowUnitsInd" v:val="VT0(0):26"/>
+				<v:ud v:nameU="ShowUnitsVal" v:val="VT4(Maßeinheiten nicht anzeigen)"/>
+				<v:ud v:nameU="FeetInch" v:val="VT0(0):26"/>
+				<v:ud v:nameU="Feet" v:val="VT0(0):26"/>
+				<v:ud v:nameU="Inch" v:val="VT0(0):26"/>
+				<v:ud v:nameU="InchPrec" v:val="VT0(16):26"/>
+				<v:ud v:nameU="LocEndX" v:val="VT0(0.019685039370083):1"/>
+				<v:ud v:nameU="LocEndY" v:val="VT0(1.122276634853E-016):1"/>
+				<v:ud v:nameU="visObjectType" v:val="VT0(105):26"/>
+				<v:ud v:nameU="DrawingUnitFactor" v:val="VT0(0):24"/>
+				<v:ud v:nameU="visVersion" v:val="VT0(14):26"/>
+				<v:ud v:nameU="visLocalFormat" v:val="VT4(0.0)"/>
+			</v:userDefs>
+			<v:textBlock v:margins="rect(0,0,0,0)" v:tabSpace="42.5197"/>
+			<v:textRect cx="-31.5634" cy="524.409" width="39.14" height="9.60356"/>
+			<path d="M0 516.41 L0 591.28 L0 516.41 ZM7.09 516.41 L7.09 591.28 L7.09 516.41 ZM0 524.41 L-31.56 524.41 L0 524.41 Z"
+					class="st4"/>
+			<path d="M0 516.41 L0 591.28 L0 516.41" class="st5"/>
+			<path d="M7.09 516.41 L7.09 591.28 L7.09 516.41" class="st5"/>
+			<path d="M-12 524.41 L-6.12 524.41" class="st6"/>
+			<path d="M19.08 524.41 L13.21 524.41" class="st6"/>
+			<path d="M0 524.41 L-31.56 524.41 L0 524.41" class="st5"/>
+			<rect v:rectContext="textBkgnd" x="-50.0186" y="519.61" width="36.9102" height="9.59985" class="st8"/>
+			<text x="-50.02" y="526.81" class="st9" v:langID="2055"><v:paragraph v:horizAlign="1"/><v:tabList/>Überstand</text>		</g>
+		<g id="shape17-27" v:mID="17" v:groupContext="shape" v:layerMember="1" transform="translate(-314.646,486.142) rotate(-90)">
+			<title>Vertikal.17</title>
+			<desc>Soll-Grösse</desc>
+			<v:custProps>
+				<v:cp v:nameU="LPrec" v:lbl="Genauigkeit" v:type="1" v:format="0;0.0;0.00;0.000;0.0000" v:invis="false"
+						v:langID="1031" v:val="VT4(0.00)"/>
+				<v:cp v:nameU="LUnits" v:lbl="Einheiten" v:type="1"
+						v:format="Zeichenblatteinheiten verwenden;-Fuß-Zoll (1&#39;-0&#34;);-Fuß (1,00&#39;);-Zoll;-Fuß (1,00 ft);-Meilen;.Millimeter;.Zentimeter;.Meter;.Kilometer"
+						v:invis="false" v:langID="1031" v:val="VT4(Zeichenblatteinheiten verwenden)"/>
+				<v:cp v:nameU="ShowUnits" v:lbl="Maßeinheitenanzeige" v:type="1"
+						v:format="Maßeinheiten nicht anzeigen;Maßeinheiten anzeigen" v:invis="false" v:langID="1031"
+						v:val="VT4(Maßeinheiten nicht anzeigen)"/>
+				<v:cp v:nameU="Extensions" v:lbl="Erweiterungslinien" v:type="1" v:format="Beide;Nur Ende;Nur Anfang;Ohne"
+						v:invis="true" v:langID="1031" v:val="VT4(Beide)"/>
+				<v:cp v:nameU="Angle" v:lbl="Winkel" v:type="2" v:invis="false" v:langID="1031" v:val="VT0(1.5707963267949):32"/>
+			</v:custProps>
+			<v:userDefs>
+				<v:ud v:nameU="AntiScale" v:val="VT0(0.2):26"/>
+				<v:ud v:nameU="LUnitsFactor" v:val="VT0(0):24"/>
+				<v:ud v:nameU="FormatString" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LengthText" v:val="VT4(10.00)"/>
+				<v:ud v:nameU="Length" v:val="VT0(0.39370078740157):24"/>
+				<v:ud v:nameU="LPFString" v:prompt="Linear Precision Formatting String" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LPrec" v:val="VT0(2):26"/>
+				<v:ud v:nameU="LPrecInd" v:val="VT0(2):26"/>
+				<v:ud v:nameU="LPrecVal" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LUnits" v:val="VT0(0):26"/>
+				<v:ud v:nameU="LUnitsInd" v:prompt="0=Dwg, 1=Arch, 2=Dec Ft, 3+ = other" v:val="VT0(0):26"/>
+				<v:ud v:nameU="LUnitsVal" v:val="VT4(Zeichenblatteinheiten verwenden)"/>
+				<v:ud v:nameU="ShowUnits" v:val="VT0(0):26"/>
+				<v:ud v:nameU="ShowUnitsInd" v:val="VT0(0):26"/>
+				<v:ud v:nameU="ShowUnitsVal" v:val="VT4(Maßeinheiten nicht anzeigen)"/>
+				<v:ud v:nameU="FeetInch" v:val="VT0(0):26"/>
+				<v:ud v:nameU="Feet" v:val="VT0(0):26"/>
+				<v:ud v:nameU="Inch" v:val="VT0(0):26"/>
+				<v:ud v:nameU="InchPrec" v:val="VT0(16):26"/>
+				<v:ud v:nameU="LocEndX" v:val="VT0(0.39370078740157):1"/>
+				<v:ud v:nameU="LocEndY" v:val="VT0(1.3563748500058E-015):1"/>
+				<v:ud v:nameU="visObjectType" v:val="VT0(105):26"/>
+				<v:ud v:nameU="DrawingUnitFactor" v:val="VT0(0):24"/>
+				<v:ud v:nameU="visVersion" v:val="VT0(14):26"/>
+				<v:ud v:nameU="visLocalFormat" v:val="VT4(0.0)"/>
+			</v:userDefs>
+			<v:textBlock v:margins="rect(0,0,0,0)" v:tabSpace="42.5197"/>
+			<v:textRect cx="70.8661" cy="482.175" width="44.02" height="9.60356"/>
+			<path d="M0 480.98 L0 591.28 L0 480.98 ZM141.73 480.98 L141.73 591.28 L141.73 480.98 Z" class="st4"/>
+			<path d="M0 480.98 L0 591.28 L0 480.98" class="st5"/>
+			<path d="M141.73 480.98 L141.73 591.28 L141.73 480.98" class="st5"/>
+			<path d="M70.87 488.98 L6.12 488.98" class="st6"/>
+			<path d="M70.87 488.98 L135.61 488.98" class="st6"/>
+			<rect v:rectContext="textBkgnd" x="49.9714" y="477.375" width="41.7892" height="9.59985" class="st8"/>
+			<text x="49.97" y="484.57" class="st9" v:langID="2055"><v:paragraph v:horizAlign="1"/><v:tabList/>Soll-Grösse</text>		</g>
+		<g id="shape18-39" v:mID="18" v:groupContext="shape" v:layerMember="1" transform="translate(-229.606,386.929) rotate(-90)">
+			<title>Vertikal.18</title>
+			<desc>Materialdicke</desc>
+			<v:custProps>
+				<v:cp v:nameU="LPrec" v:lbl="Genauigkeit" v:type="1" v:format="0;0.0;0.00;0.000;0.0000" v:invis="false"
+						v:langID="1031" v:val="VT4(0.00)"/>
+				<v:cp v:nameU="LUnits" v:lbl="Einheiten" v:type="1"
+						v:format="Zeichenblatteinheiten verwenden;-Fuß-Zoll (1&#39;-0&#34;);-Fuß (1,00&#39;);-Zoll;-Fuß (1,00 ft);-Meilen;.Millimeter;.Zentimeter;.Meter;.Kilometer"
+						v:invis="false" v:langID="1031" v:val="VT4(Zeichenblatteinheiten verwenden)"/>
+				<v:cp v:nameU="ShowUnits" v:lbl="Maßeinheitenanzeige" v:type="1"
+						v:format="Maßeinheiten nicht anzeigen;Maßeinheiten anzeigen" v:invis="false" v:langID="1031"
+						v:val="VT4(Maßeinheiten nicht anzeigen)"/>
+				<v:cp v:nameU="Extensions" v:lbl="Erweiterungslinien" v:type="1" v:format="Beide;Nur Ende;Nur Anfang;Ohne"
+						v:invis="true" v:langID="1031" v:val="VT4(Beide)"/>
+				<v:cp v:nameU="Angle" v:lbl="Winkel" v:type="2" v:invis="false" v:langID="1031" v:val="VT0(1.5707963267949):32"/>
+			</v:custProps>
+			<v:userDefs>
+				<v:ud v:nameU="AntiScale" v:val="VT0(0.2):26"/>
+				<v:ud v:nameU="LUnitsFactor" v:val="VT0(0):24"/>
+				<v:ud v:nameU="FormatString" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LengthText" v:val="VT4(3.00)"/>
+				<v:ud v:nameU="Length" v:val="VT0(0.11811023622047):24"/>
+				<v:ud v:nameU="LPFString" v:prompt="Linear Precision Formatting String" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LPrec" v:val="VT0(2):26"/>
+				<v:ud v:nameU="LPrecInd" v:val="VT0(2):26"/>
+				<v:ud v:nameU="LPrecVal" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LUnits" v:val="VT0(0):26"/>
+				<v:ud v:nameU="LUnitsInd" v:prompt="0=Dwg, 1=Arch, 2=Dec Ft, 3+ = other" v:val="VT0(0):26"/>
+				<v:ud v:nameU="LUnitsVal" v:val="VT4(Zeichenblatteinheiten verwenden)"/>
+				<v:ud v:nameU="ShowUnits" v:val="VT0(0):26"/>
+				<v:ud v:nameU="ShowUnitsInd" v:val="VT0(0):26"/>
+				<v:ud v:nameU="ShowUnitsVal" v:val="VT4(Maßeinheiten nicht anzeigen)"/>
+				<v:ud v:nameU="FeetInch" v:val="VT0(0):26"/>
+				<v:ud v:nameU="Feet" v:val="VT0(0):26"/>
+				<v:ud v:nameU="Inch" v:val="VT0(0):26"/>
+				<v:ud v:nameU="InchPrec" v:val="VT0(16):26"/>
+				<v:ud v:nameU="LocEndX" v:val="VT0(0.11811023622048):1"/>
+				<v:ud v:nameU="LocEndY" v:val="VT0(4.5132137598676E-016):1"/>
+				<v:ud v:nameU="visObjectType" v:val="VT0(105):26"/>
+				<v:ud v:nameU="DrawingUnitFactor" v:val="VT0(0):24"/>
+				<v:ud v:nameU="visVersion" v:val="VT0(14):26"/>
+				<v:ud v:nameU="visLocalFormat" v:val="VT4(0.0)"/>
+			</v:userDefs>
+			<v:textBlock v:margins="rect(0,0,0,0)" v:tabSpace="42.5197"/>
+			<v:textRect cx="-36.6727" cy="481.89" width="49.36" height="9.60356"/>
+			<path d="M0 473.89 L0 591.28 L0 473.89 ZM42.52 473.89 L42.52 591.28 L42.52 473.89 ZM0 481.89 L-36.67 481.89 L0 481.89
+						 Z" class="st4"/>
+			<path d="M0 473.89 L0 591.28 L0 473.89" class="st5"/>
+			<path d="M42.52 473.89 L42.52 591.28 L42.52 473.89" class="st5"/>
+			<path d="M21.26 481.89 L6.12 481.89" class="st6"/>
+			<path d="M21.26 481.89 L36.4 481.89" class="st6"/>
+			<path d="M0 481.89 L-36.67 481.89 L0 481.89" class="st5"/>
+			<rect v:rectContext="textBkgnd" x="-60.2373" y="477.09" width="47.1289" height="9.59985" class="st8"/>
+			<text x="-60.24" y="484.29" class="st9" v:langID="2055"><v:paragraph v:horizAlign="1"/><v:tabList/>Materialdicke</text>		</g>
+		<g id="shape19-52" v:mID="19" v:groupContext="shape" transform="translate(280.63,-357.165)">
+			<title>Tabelle.19</title>
+			<path d="M425.2 595.28 L425.2 453.54 L340.16 453.54 L340.16 496.06 L255.12 496.06 L255.12 453.54 L170.08 453.54 L170.08
+						 496.06 L85.04 496.06 L85.04 453.54 L0 453.54 L0 595.28 L425.2 595.28 Z" class="st1"/>
+		</g>
+		<g id="shape20-54" v:mID="20" v:groupContext="shape" transform="translate(365.669,-456.378)">
+			<title>Tabelle.20</title>
+			<rect x="0" y="552.756" width="85.0394" height="42.5197" class="st2"/>
+		</g>
+		<g id="shape21-56" v:mID="21" v:groupContext="shape" transform="translate(535.748,-456.378)">
+			<title>Tabelle.21</title>
+			<rect x="0" y="552.756" width="85.0394" height="42.5197" class="st2"/>
+		</g>
+		<g id="shape26-58" v:mID="26" v:groupContext="shape" v:layerMember="1" transform="translate(-314.646,238.11) rotate(-90)">
+			<title>Vertikal.26</title>
+			<desc>Soll-Grösse</desc>
+			<v:custProps>
+				<v:cp v:nameU="LPrec" v:lbl="Genauigkeit" v:type="1" v:format="0;0.0;0.00;0.000;0.0000" v:invis="false"
+						v:langID="1031" v:val="VT4(0.00)"/>
+				<v:cp v:nameU="LUnits" v:lbl="Einheiten" v:type="1"
+						v:format="Zeichenblatteinheiten verwenden;-Fuß-Zoll (1&#39;-0&#34;);-Fuß (1,00&#39;);-Zoll;-Fuß (1,00 ft);-Meilen;.Millimeter;.Zentimeter;.Meter;.Kilometer"
+						v:invis="false" v:langID="1031" v:val="VT4(Zeichenblatteinheiten verwenden)"/>
+				<v:cp v:nameU="ShowUnits" v:lbl="Maßeinheitenanzeige" v:type="1"
+						v:format="Maßeinheiten nicht anzeigen;Maßeinheiten anzeigen" v:invis="false" v:langID="1031"
+						v:val="VT4(Maßeinheiten nicht anzeigen)"/>
+				<v:cp v:nameU="Extensions" v:lbl="Erweiterungslinien" v:type="1" v:format="Beide;Nur Ende;Nur Anfang;Ohne"
+						v:invis="true" v:langID="1031" v:val="VT4(Beide)"/>
+				<v:cp v:nameU="Angle" v:lbl="Winkel" v:type="2" v:invis="false" v:langID="1031" v:val="VT0(1.5707963267949):32"/>
+			</v:custProps>
+			<v:userDefs>
+				<v:ud v:nameU="AntiScale" v:val="VT0(0.2):26"/>
+				<v:ud v:nameU="LUnitsFactor" v:val="VT0(0):24"/>
+				<v:ud v:nameU="FormatString" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LengthText" v:val="VT4(10.00)"/>
+				<v:ud v:nameU="Length" v:val="VT0(0.39370078740157):24"/>
+				<v:ud v:nameU="LPFString" v:prompt="Linear Precision Formatting String" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LPrec" v:val="VT0(2):26"/>
+				<v:ud v:nameU="LPrecInd" v:val="VT0(2):26"/>
+				<v:ud v:nameU="LPrecVal" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LUnits" v:val="VT0(0):26"/>
+				<v:ud v:nameU="LUnitsInd" v:prompt="0=Dwg, 1=Arch, 2=Dec Ft, 3+ = other" v:val="VT0(0):26"/>
+				<v:ud v:nameU="LUnitsVal" v:val="VT4(Zeichenblatteinheiten verwenden)"/>
+				<v:ud v:nameU="ShowUnits" v:val="VT0(0):26"/>
+				<v:ud v:nameU="ShowUnitsInd" v:val="VT0(0):26"/>
+				<v:ud v:nameU="ShowUnitsVal" v:val="VT4(Maßeinheiten nicht anzeigen)"/>
+				<v:ud v:nameU="FeetInch" v:val="VT0(0):26"/>
+				<v:ud v:nameU="Feet" v:val="VT0(0):26"/>
+				<v:ud v:nameU="Inch" v:val="VT0(0):26"/>
+				<v:ud v:nameU="InchPrec" v:val="VT0(16):26"/>
+				<v:ud v:nameU="LocEndX" v:val="VT0(0.39370078740157):1"/>
+				<v:ud v:nameU="LocEndY" v:val="VT0(1.3563748500058E-015):1"/>
+				<v:ud v:nameU="visObjectType" v:val="VT0(105):26"/>
+				<v:ud v:nameU="DrawingUnitFactor" v:val="VT0(0):24"/>
+				<v:ud v:nameU="visVersion" v:val="VT0(14):26"/>
+				<v:ud v:nameU="visLocalFormat" v:val="VT4(0.0)"/>
+			</v:userDefs>
+			<v:textBlock v:margins="rect(0,0,0,0)" v:tabSpace="42.5197"/>
+			<v:textRect cx="70.8661" cy="482.175" width="44.02" height="9.60356"/>
+			<path d="M0 480.98 L0 591.28 L0 480.98 ZM141.73 480.98 L141.73 591.28 L141.73 480.98 Z" class="st4"/>
+			<path d="M0 480.98 L0 591.28 L0 480.98" class="st5"/>
+			<path d="M141.73 480.98 L141.73 591.28 L141.73 480.98" class="st5"/>
+			<path d="M70.87 488.98 L6.12 488.98" class="st6"/>
+			<path d="M70.87 488.98 L135.61 488.98" class="st6"/>
+			<rect v:rectContext="textBkgnd" x="49.9714" y="477.375" width="41.7892" height="9.59985" class="st8"/>
+			<text x="49.97" y="484.57" class="st9" v:langID="2055"><v:paragraph v:horizAlign="1"/><v:tabList/>Soll-Grösse</text>		</g>
+		<g id="shape27-70" v:mID="27" v:groupContext="shape" v:layerMember="1" transform="translate(-229.606,138.898) rotate(-90)">
+			<title>Vertikal.27</title>
+			<desc>Materialdicke</desc>
+			<v:custProps>
+				<v:cp v:nameU="LPrec" v:lbl="Genauigkeit" v:type="1" v:format="0;0.0;0.00;0.000;0.0000" v:invis="false"
+						v:langID="1031" v:val="VT4(0.00)"/>
+				<v:cp v:nameU="LUnits" v:lbl="Einheiten" v:type="1"
+						v:format="Zeichenblatteinheiten verwenden;-Fuß-Zoll (1&#39;-0&#34;);-Fuß (1,00&#39;);-Zoll;-Fuß (1,00 ft);-Meilen;.Millimeter;.Zentimeter;.Meter;.Kilometer"
+						v:invis="false" v:langID="1031" v:val="VT4(Zeichenblatteinheiten verwenden)"/>
+				<v:cp v:nameU="ShowUnits" v:lbl="Maßeinheitenanzeige" v:type="1"
+						v:format="Maßeinheiten nicht anzeigen;Maßeinheiten anzeigen" v:invis="false" v:langID="1031"
+						v:val="VT4(Maßeinheiten nicht anzeigen)"/>
+				<v:cp v:nameU="Extensions" v:lbl="Erweiterungslinien" v:type="1" v:format="Beide;Nur Ende;Nur Anfang;Ohne"
+						v:invis="true" v:langID="1031" v:val="VT4(Beide)"/>
+				<v:cp v:nameU="Angle" v:lbl="Winkel" v:type="2" v:invis="false" v:langID="1031" v:val="VT0(1.5707963267949):32"/>
+			</v:custProps>
+			<v:userDefs>
+				<v:ud v:nameU="AntiScale" v:val="VT0(0.2):26"/>
+				<v:ud v:nameU="LUnitsFactor" v:val="VT0(0):24"/>
+				<v:ud v:nameU="FormatString" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LengthText" v:val="VT4(3.00)"/>
+				<v:ud v:nameU="Length" v:val="VT0(0.11811023622047):24"/>
+				<v:ud v:nameU="LPFString" v:prompt="Linear Precision Formatting String" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LPrec" v:val="VT0(2):26"/>
+				<v:ud v:nameU="LPrecInd" v:val="VT0(2):26"/>
+				<v:ud v:nameU="LPrecVal" v:val="VT4(0.00)"/>
+				<v:ud v:nameU="LUnits" v:val="VT0(0):26"/>
+				<v:ud v:nameU="LUnitsInd" v:prompt="0=Dwg, 1=Arch, 2=Dec Ft, 3+ = other" v:val="VT0(0):26"/>
+				<v:ud v:nameU="LUnitsVal" v:val="VT4(Zeichenblatteinheiten verwenden)"/>
+				<v:ud v:nameU="ShowUnits" v:val="VT0(0):26"/>
+				<v:ud v:nameU="ShowUnitsInd" v:val="VT0(0):26"/>
+				<v:ud v:nameU="ShowUnitsVal" v:val="VT4(Maßeinheiten nicht anzeigen)"/>
+				<v:ud v:nameU="FeetInch" v:val="VT0(0):26"/>
+				<v:ud v:nameU="Feet" v:val="VT0(0):26"/>
+				<v:ud v:nameU="Inch" v:val="VT0(0):26"/>
+				<v:ud v:nameU="InchPrec" v:val="VT0(16):26"/>
+				<v:ud v:nameU="LocEndX" v:val="VT0(0.11811023622047):1"/>
+				<v:ud v:nameU="LocEndY" v:val="VT0(4.5132137598676E-016):1"/>
+				<v:ud v:nameU="visObjectType" v:val="VT0(105):26"/>
+				<v:ud v:nameU="DrawingUnitFactor" v:val="VT0(0):24"/>
+				<v:ud v:nameU="visVersion" v:val="VT0(14):26"/>
+				<v:ud v:nameU="visLocalFormat" v:val="VT4(0.0)"/>
+			</v:userDefs>
+			<v:textBlock v:margins="rect(0,0,0,0)" v:tabSpace="42.5197"/>
+			<v:textRect cx="-36.6727" cy="481.89" width="49.36" height="9.60356"/>
+			<path d="M0 473.89 L0 591.28 L0 473.89 ZM42.52 473.89 L42.52 591.28 L42.52 473.89 ZM0 481.89 L-36.67 481.89 L0 481.89
+						 Z" class="st4"/>
+			<path d="M0 473.89 L0 591.28 L0 473.89" class="st5"/>
+			<path d="M42.52 473.89 L42.52 591.28 L42.52 473.89" class="st5"/>
+			<path d="M21.26 481.89 L6.12 481.89" class="st6"/>
+			<path d="M21.26 481.89 L36.4 481.89" class="st6"/>
+			<path d="M0 481.89 L-36.67 481.89 L0 481.89" class="st5"/>
+			<rect v:rectContext="textBkgnd" x="-60.2373" y="477.09" width="47.1289" height="9.59985" class="st8"/>
+			<text x="-60.24" y="484.29" class="st9" v:langID="2055"><v:paragraph v:horizAlign="1"/><v:tabList/>Materialdicke</text>		</g>
+		<g id="shape22-83" v:mID="22" v:groupContext="shape" transform="translate(174.331,-516.614)">
+			<title>Tabelle.22</title>
+			<desc>Aktuell</desc>
+			<v:textBlock v:margins="rect(1,1,1,1)" v:tabSpace="42.5197" v:verticalAlign="0"/>
+			<v:textRect cx="53.1496" cy="581.102" width="106.3" height="28.3465"/>
+			<rect x="0" y="566.929" width="106.299" height="28.3465" class="st10"/>
+			<text x="33.26" y="589.53" class="st11" v:langID="2055"><v:paragraph v:horizAlign="2"/><v:tabList/>Aktuell</text>		</g>
+		<g id="shape23-86" v:mID="23" v:groupContext="shape" transform="translate(54.5669,-272.126)">
+			<title>Tabelle.23</title>
+			<desc>Mit Fingerüberstand</desc>
+			<v:textBlock v:margins="rect(1,1,1,1)" v:tabSpace="42.5197" v:verticalAlign="0"/>
+			<v:textRect cx="113.031" cy="581.102" width="226.07" height="28.3465"/>
+			<rect x="0" y="566.929" width="226.063" height="28.3465" class="st10"/>
+			<text x="11.63" y="589.53" class="st11" v:langID="2055"><v:paragraph v:horizAlign="2"/><v:tabList/>Mit Fingerüberstand</text>		</g>
+	</g>
+</svg>

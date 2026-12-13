@@ -113,10 +113,11 @@ def finger_joint(a: Part.Shape, b: Part.Shape, finger_width: float, full_overlap
     return a, b
 
 
-def join_all(plates: dict, joints: list) -> dict:
-    """Wendet finger_joint() auf alle Verbindungen der Reihe nach an.
+def join_all(plates: dict, joints: list) -> tuple:
+    """Wendet finger_joint() auf alle Verbindungen der Reihe nach an, danach add_overhangs().
 
-    joints: Einträge (Platte a, Platte b, Fingerbreite); a und b sind Schlüssel in plates.
+    joints: Einträge (Platte a, Platte b, Fingerbreite, Überstand); a und b sind Schlüssel in plates.
+    Gibt (plates, Volumen aller Überstände) zurück.
 
     Die Finger jeder Verbindung werden von der vollen Kante der unbeschnittenen Platten aus
     eingeteilt; die Reihenfolge ändert die Fingerbreiten deshalb nicht. Sie entscheidet nur, wem
@@ -126,7 +127,90 @@ def join_all(plates: dict, joints: list) -> dict:
     """
     originals = dict(plates)
     plates = dict(plates)
-    for name_a, name_b, finger_width in joints:
+    for name_a, name_b, finger_width, _ in joints:
         full_overlap = originals[name_a].common(originals[name_b])
         plates[name_a], plates[name_b] = finger_joint(plates[name_a], plates[name_b], finger_width, full_overlap)
-    return plates
+    return add_overhangs(plates, originals, joints)
+
+
+def add_overhangs(plates: dict, originals: dict, joints: list) -> tuple:
+    """Verlängert die Finger um den Überstand der Verbindung (Skizze
+    docs/Besteckschublade_Fingerüberstand.svg). Gibt (plates, hinzugefügtes Volumen) zurück.
+
+    Erst nach allen Verbindungen, weil erst dann feststeht, welcher Platte jeder Finger gehört
+    (an Ecken mit drei Platten wechselt der Eckwürfel noch). Für jede Verbindung a–b:
+    - Jeder Finger, den a in der Überlappung von a und b behält, wird um den Überstand quer durch b
+      hindurch verlängert: in Richtung der Dicke von b, weg von a. Dort liegt die Aussenfläche
+      von b. Für die Finger von b ebenso, durch a hindurch.
+    - Die Aussparungen bleiben so tief wie das Material; die Nennmasse der Platten ändern sich nicht.
+    - Angesetzt wird nur, was in der freien Luft liegt: nicht in einem Teil vor dem Verbinden und
+      nicht in einem bereits angesetzten Überstand. Zeigt die Verlängerung in die eigene Platte
+      (die durchgehende Platte eines T-Stosses), fällt sie also weg; an einer Ecke, wo sich zwei
+      Überstände treffen, bekommt der erste das gemeinsame Stück.
+    - Die Verlängerung liegt in der Ebene der Platte; die Platte bleibt flach (Kontur für den Laser).
+    """
+    # Erst alle Verlängerungen bestimmen, dann pro Platte einmal vereinigen (schneller als pro
+    # Verbindung). Belegt sind die Teile vor dem Verbinden und die schon bestimmten Verlängerungen;
+    # ihre Bounding Boxes werden einmal berechnet.
+    occupied = [(shape.BoundBox, shape) for shape in originals.values()]
+    slabs = {key: [] for key in plates}
+    for name_a, name_b, _, overhang in joints:
+        if overhang <= 0:
+            continue
+        overlap = originals[name_a].common(originals[name_b])
+        if overlap.Volume < VOLUME_TOL:
+            continue
+        for owner, other in ((name_a, name_b), (name_b, name_a)):
+            for slab in _overhang_slabs(plates[owner], originals[owner], originals[other], overlap, overhang, occupied):
+                slabs[owner].append(slab)
+                occupied.append((slab.BoundBox, slab))
+
+    plates = dict(plates)
+    added = 0.0
+    for key, shapes in slabs.items():
+        if not shapes:
+            continue
+        before = plates[key].Volume
+        shape = plates[key].fuse(shapes).removeSplitter()
+        plates[key] = Part.Solid(shape.Solids[0]) if len(shape.Solids) == 1 else shape
+        added += plates[key].Volume - before
+    return plates, added
+
+
+def _thin_axis(shape: Part.Shape) -> int:
+    """Achse (0 = x, 1 = y, 2 = z), in der eine Platte so dick wie das Material ist."""
+    bb = shape.BoundBox
+    sizes = [bb.XLength, bb.YLength, bb.ZLength]
+    return sizes.index(min(sizes))
+
+
+def _boxes_overlap(bb1, bb2) -> bool:
+    """True, wenn sich zwei Bounding Boxes mit Volumen überschneiden (Berühren zählt nicht)."""
+    return (bb1.XMin < bb2.XMax and bb2.XMin < bb1.XMax and bb1.YMin < bb2.YMax and bb2.YMin < bb1.YMax
+            and bb1.ZMin < bb2.ZMax and bb2.ZMin < bb1.ZMax)
+
+
+def _overhang_slabs(owner: Part.Shape, owner_original: Part.Shape, other_original: Part.Shape,
+                    overlap: Part.Shape, overhang: float, occupied: list) -> list:
+    """Verlängerungen der Finger von owner in der Überlappung, durch die andere Platte hindurch.
+    occupied: Liste (Bounding Box, Körper) der belegten Bereiche."""
+    axis = _thin_axis(other_original)
+    center = lambda bb: (bb.XMin + bb.XMax, bb.YMin + bb.YMax, bb.ZMin + bb.ZMax)[axis] / 2
+    outward = 1 if center(overlap.BoundBox) >= center(owner_original.BoundBox) else -1   # weg von owner
+    fingers = owner.common(overlap)                    # die Finger, die owner hier wirklich behält
+    slabs = []
+    for finger in fingers.Solids:
+        bb = finger.BoundBox
+        low, high = [bb.XMin, bb.YMin, bb.ZMin], [bb.XMax, bb.YMax, bb.ZMax]
+        if outward > 0:
+            low[axis], high[axis] = high[axis], high[axis] + overhang
+        else:
+            low[axis], high[axis] = low[axis] - overhang, low[axis]
+        slab = Part.makeBox(*(h - l for l, h in zip(low, high)), App.Vector(*low))
+        slab_bb = slab.BoundBox
+        for shape_bb, shape in occupied:
+            if _boxes_overlap(shape_bb, slab_bb):
+                slab = slab.cut(shape)
+        if slab.Volume > VOLUME_TOL:
+            slabs.append(slab)
+    return slabs

@@ -25,6 +25,8 @@ H = Workpiece.SCHUBLADE_HOEHE
 WIDE = Workpiece.FINGER_BREITE_BREIT       # 12 mm: lange Kanten
 NARROW = Workpiece.FINGER_BREITE_SCHMAL    # 6 mm: senkrechte Kanten der Stirnseiten (98 mm)
 SHORT = 3                                 # 3 mm: 15-mm-Kanten der Stirnseiten (Grundplatte, Deckel)
+OVER = Workpiece.FINGER_UEBERSTAND        # 0,2 mm: Finger stehen über die andere Platte vor
+FLUSH = 0                                 # kein Überstand (Finger enden bündig)
 
 X_FRONT = Workpiece.FRONT_BREITE                                     # 454: rechte Kante der Front
 Z_FRONT = Workpiece.FRONT_HOEHE                                      # 98: Oberkante der Front
@@ -230,56 +232,60 @@ def pattern_keep_free() -> tuple:
 # dort in ein 1-mm-Stück zerfällt.
 # Front: Vorder- und Rückseite haben an allen Kanten die Endfinger, die Stirnseiten an ihren kurzen
 # Kanten (gegen Grundplatte und Deckel), der Deckel nirgends.
+# Überstand: Die Finger jeder Platte stehen OVER über die Aussenfläche der anderen Platte vor
+# (Skizze docs/Besteckschublade_Fingerüberstand.svg). Bündig (FLUSH) bleiben die Verbindungen, deren
+# Finger in einen Hohlraum oder ein Fach vorstehen würden: die Wände in der Rückseite der Front und
+# die mittlere Rückseite an Trennwand und Verlängerung.
 JOINTS = (
-    # Platte a       Platte b       Fingerbreite
-    ("base_plate",   "left_side",   WIDE),
-    ("base_plate",   "right_side",  WIDE),
-    ("base_plate",   "partition",   WIDE),
-    ("base_plate",   "extension",   WIDE),
-    ("base_plate",   "center_back", WIDE),
-    ("base_plate",   "left_back",   WIDE),
-    ("base_plate",   "right_back",  WIDE),
-    ("left_back",    "left_side",   WIDE),
-    ("left_back",    "partition",   WIDE),
-    ("partition",    "center_back", WIDE),     # T-Stoss: durchgehende Wand zuerst
-    ("center_back",  "extension",   WIDE),
-    ("right_side",   "center_back", WIDE),     # T-Stoss: durchgehende Wand zuerst
-    ("right_back",   "extension",   WIDE),
-    ("right_back",   "right_side",  WIDE),
-    ("outer_panel",  "base_plate",  WIDE),
-    ("inner_panel",  "base_plate",  WIDE),
-    ("left_end",     "base_plate",  SHORT),
-    ("right_end",    "base_plate",  SHORT),
-    ("outer_panel",  "cover",       WIDE),
-    ("inner_panel",  "cover",       WIDE),
-    ("left_end",     "cover",       SHORT),
-    ("right_end",    "cover",       SHORT),
-    ("outer_panel",  "left_end",    NARROW),
-    ("outer_panel",  "right_end",   NARROW),
-    ("inner_panel",  "left_end",    NARROW),
-    ("inner_panel",  "right_end",   NARROW),
-    ("inner_panel",  "left_side",   WIDE),     # T-Stoss: Wände greifen in die Rückseite der Front
-    ("inner_panel",  "partition",   WIDE),
-    ("inner_panel",  "right_side",  WIDE),
+    # Platte a       Platte b       Fingerbreite  Überstand
+    ("base_plate",   "left_side",   WIDE,         OVER),
+    ("base_plate",   "right_side",  WIDE,         OVER),
+    ("base_plate",   "partition",   WIDE,         OVER),
+    ("base_plate",   "extension",   WIDE,         OVER),
+    ("base_plate",   "center_back", WIDE,         OVER),
+    ("base_plate",   "left_back",   WIDE,         OVER),
+    ("base_plate",   "right_back",  WIDE,         OVER),
+    ("left_back",    "left_side",   WIDE,         OVER),
+    ("left_back",    "partition",   WIDE,         OVER),
+    ("partition",    "center_back", WIDE,         FLUSH),  # T-Stoss: durchgehende Wand zuerst
+    ("center_back",  "extension",   WIDE,         FLUSH),
+    ("right_side",   "center_back", WIDE,         OVER),  # T-Stoss: durchgehende Wand zuerst
+    ("right_back",   "extension",   WIDE,         OVER),
+    ("right_back",   "right_side",  WIDE,         OVER),
+    ("outer_panel",  "base_plate",  WIDE,         OVER),
+    ("inner_panel",  "base_plate",  WIDE,         OVER),
+    ("left_end",     "base_plate",  SHORT,        OVER),
+    ("right_end",    "base_plate",  SHORT,        OVER),
+    ("outer_panel",  "cover",       WIDE,         OVER),
+    ("inner_panel",  "cover",       WIDE,         OVER),
+    ("left_end",     "cover",       SHORT,        OVER),
+    ("right_end",    "cover",       SHORT,        OVER),
+    ("outer_panel",  "left_end",    NARROW,       OVER),
+    ("outer_panel",  "right_end",   NARROW,       OVER),
+    ("inner_panel",  "left_end",    NARROW,       OVER),
+    ("inner_panel",  "right_end",   NARROW,       OVER),
+    ("inner_panel",  "left_side",   WIDE,         FLUSH),  # T-Stoss: Wände greifen in die Rückseite der Front
+    ("inner_panel",  "partition",   WIDE,         FLUSH),
+    ("inner_panel",  "right_side",  WIDE,         FLUSH),
     # Besteckeinsatz: an der Grundplatte (Länge und Breite) 12 mm, an den 45 mm hohen Kanten 6 mm;
     # Grundplatte und Seitenwände laufen durch
-    ("tray_base",    "tray_front",  WIDE),
-    ("tray_base",    "tray_back",   WIDE),
-    ("tray_base",    "tray_left",   WIDE),
-    ("tray_base",    "tray_right",  WIDE),
-    ("tray_base",    "divider_1",   WIDE),     # T-Stoss: Unterteiler stehen auf der Grundplatte
-    ("tray_base",    "divider_2",   WIDE),
-    ("tray_base",    "divider_3",   WIDE),
-    ("tray_front",   "tray_left",   NARROW),
-    ("tray_front",   "tray_right",  NARROW),
-    ("tray_back",    "tray_left",   NARROW),
-    ("tray_back",    "tray_right",  NARROW),
-    ("tray_left",    "divider_1",   NARROW),   # T-Stoss: Unterteiler greifen durch die Seitenwände
-    ("tray_right",   "divider_1",   NARROW),
-    ("tray_left",    "divider_2",   NARROW),
-    ("tray_right",   "divider_2",   NARROW),
-    ("tray_left",    "divider_3",   NARROW),
-    ("tray_right",   "divider_3",   NARROW),
+    ("tray_base",    "tray_front",  WIDE,         OVER),
+    ("tray_base",    "tray_back",   WIDE,         OVER),
+    ("tray_base",    "tray_left",   WIDE,         OVER),
+    ("tray_base",    "tray_right",  WIDE,         OVER),
+    ("tray_base",    "divider_1",   WIDE,         OVER),  # T-Stoss: Unterteiler stehen auf der Grundplatte
+    ("tray_base",    "divider_2",   WIDE,         OVER),
+    ("tray_base",    "divider_3",   WIDE,         OVER),
+    ("tray_front",   "tray_left",   NARROW,       OVER),
+    ("tray_front",   "tray_right",  NARROW,       OVER),
+    ("tray_back",    "tray_left",   NARROW,       OVER),
+    ("tray_back",    "tray_right",  NARROW,       OVER),
+    ("tray_left",    "divider_1",   NARROW,       OVER),  # T-Stoss: Unterteiler greifen durch die Seitenwände
+    ("tray_right",   "divider_1",   NARROW,       OVER),
+    ("tray_left",    "divider_2",   NARROW,       OVER),
+    ("tray_right",   "divider_2",   NARROW,       OVER),
+    ("tray_left",    "divider_3",   NARROW,       OVER),
+    ("tray_right",   "divider_3",   NARROW,       OVER),
 )
 
 
@@ -291,6 +297,7 @@ class Model:
     parts: dict            # fertige Teile
     pattern_volume: float  # mit dem Muster aus der Vorderseite geschnittenes Volumen (0 ohne Muster)
     pattern_holes: int     # Anzahl Löcher des Musters (0 ohne Muster)
+    overhang_volume: float # durch den Überstand der Finger hinzugekommenes Volumen
 
 
 def make_blanks() -> dict:
@@ -317,7 +324,7 @@ def build_model(pattern: bool = False) -> Model:
     Das Muster wird erst nach den Verbindungen geschnitten: Jede Operation an einer Platte mit 870
     Löchern dauert deutlich länger."""
     blanks = make_blanks()
-    parts = join_all(blanks, JOINTS)
+    parts, overhang_volume = join_all(blanks, JOINTS)
     pattern_volume, hole_count = 0.0, 0
     if pattern:
         holes = pattern_holes()
@@ -328,7 +335,7 @@ def build_model(pattern: bool = False) -> Model:
         if abs(pattern_volume - holes.Area * T) > 1e-3:
             raise RuntimeError(f"Muster: {pattern_volume:.3f} mm³ entfernt, erwartet {holes.Area * T:.3f} mm³ "
                                "(Löcher schneiden in andere Ausschnitte)")
-    return Model(blanks, parts, pattern_volume, hole_count)
+    return Model(blanks, parts, pattern_volume, hole_count, overhang_volume)
 
 
 def build_parts(groups=ALL_GROUPS, pattern: bool = False) -> list:

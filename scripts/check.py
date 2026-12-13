@@ -183,16 +183,16 @@ def check_joints(model, allowed_volume):
 
     - Kein Material verloren oder doppelt: Die Summe der fertigen Teile entspricht dem Volumen aller
       Teile vor dem Verbinden, vereinigt (abzüglich Muster; erlaubte Überschneidungen zählen in der
-      Summe doppelt und werden abgezogen).
+      Summe doppelt und werden abgezogen; der Überstand der Finger kommt dazu).
     - Jede Verbindung in JOINTS hat Finger: Die Teile vor dem Verbinden überlappen sich.
     """
     errors = []
     blanks = list(model.blanks.values())
-    expected = blanks[0].fuse(blanks[1:]).Volume - model.pattern_volume
+    expected = blanks[0].fuse(blanks[1:]).Volume - model.pattern_volume + model.overhang_volume
     total = sum(shape.Volume for shape in model.parts.values()) - allowed_volume
     if abs(total - expected) > VOLUME_ABS_TOL:
         errors.append("Volumen: Summe der Teile %.3f mm³, alle Teile vereinigt %.3f mm³" % (total, expected))
-    for a, b, _ in JOINTS:
+    for a, b, *_ in JOINTS:
         if model.blanks[a].common(model.blanks[b]).Volume < OVERLAP_VOLUME_TOL:
             errors.append("%s und %s berühren sich nicht (Verbindung ohne Finger)" % (NAMES[a], NAMES[b]))
     return errors

@@ -89,13 +89,13 @@ def main(argv: list) -> int:
     blanks, parts = model.blanks, model.parts
 
     print("\nVerbindungen (Einteilung der vollen Kante; nachgemessen: Finger, die jede Platte behält)")
-    for a, b, finger_width in JOINTS:
+    for a, b, finger_width, overhang in JOINTS:
         full_overlap = blanks[a].common(blanks[b])
         bb = full_overlap.BoundBox
         length = max(bb.XLength, bb.YLength, bb.ZLength)
         lengths = finger_layout(length, finger_width)
         print(f"  {short_name(a)} × {short_name(b)}: {length:.1f} mm = {len(lengths) - 2} × {finger_width} mm "
-              f"+ 2 Endstücke à {lengths[0]:.2f} mm")
+              f"+ 2 Endstücke à {lengths[0]:.2f} mm" + (f", Überstand {overhang} mm" if overhang else ", bündig"))
         for key in (a, b):
             print(f"      {short_name(key):<42} {describe_fingers(measure_fingers(parts[key], full_overlap))}")
 

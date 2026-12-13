@@ -61,7 +61,7 @@ Ausführen in PyCharm mit dem FreeCAD-Interpreter oder im Terminal:
 "C:\Program Files\FreeCAD 26.3\bin\python.exe" scripts\check.py
 ```
 
-Exit-Code 0 = alles in Ordnung, 1 = Fehler. Dauer etwa 20 s.
+Exit-Code 0 = alles in Ordnung, 1 = Fehler. Dauer etwa 30 s.
 
 **Nach einer absichtlichen Änderung** am Modell (z. B. ein Mass) die Referenz neu schreiben und die
 geänderte `tests/reference.json` mit committen:
@@ -103,12 +103,13 @@ Einteilung der Finger und schreibt nach `output/export/`:
 "C:\Program Files\FreeCAD 26.3\bin\python.exe" scripts\export.py
 ```
 
-Dauer etwa 25 s. Mit `--pattern` wird zusätzlich das Muster aus der Vorderseite der Front
+Dauer etwa 40 s. Mit `--pattern` wird zusätzlich das Muster aus der Vorderseite der Front
 geschnitten (etwa 65 s). Wie das Muster entsteht, zeigt [`docs/MUSTER.md`](docs/MUSTER.md) Schritt
 für Schritt in Bildern.
 
-Noch nicht berücksichtigt: 0,2 mm tiefere Aussparungen (`FINGER_UEBERSTAND`) und die
-Laserkorrektur (siehe `docs/VORSCHLAEGE.md`).
+Die Finger stehen 0,2 mm über die andere Platte vor (`FINGER_UEBERSTAND`, Skizze
+`docs/Besteckschublade_Fingerüberstand.svg`). Noch nicht berücksichtigt: die Laserkorrektur (siehe
+`docs/VORSCHLAEGE.md`).
 
 Details, weitere Pläne (Ordnerstruktur, Prüfskript, Neuaufbau mit automatischen
 Fingerverbindungen) und Begründungen: [`docs/VORSCHLAEGE.md`](docs/VORSCHLAEGE.md).

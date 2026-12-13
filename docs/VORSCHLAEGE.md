@@ -369,8 +369,8 @@ for name, shape in plates.items():
   getrennt, und `pattern_keep_free()` im Prototyp liefert die freien Ränder.
 
 **Noch nicht enthalten** (für den weiteren Neuaufbau):
-- `FINGER_UEBERSTAND` (Aussparungen 0,2 mm tiefer als die Materialdicke) und Laserkorrektur
-  (`makeOffset2D(LASER_DURCHMESSER / 2)`).
+- ~~`FINGER_UEBERSTAND` (Aussparungen 0,2 mm tiefer als die Materialdicke)~~ **Umgesetzt**
+  2026-12-13, siehe „Fingerüberstand“. Offen: Laserkorrektur (`makeOffset2D(LASER_DURCHMESSER / 2)`).
 - ~~Front (Schritt 2).~~ **Umgesetzt**, siehe oben; Schraubenlöcher seit 2026-12-13 ebenfalls.
   Offen bleibt der Drücker als eigenes Teil nach dem neuen Verfahren.
 - ~~Besteckeinsatz (Schritt 3).~~ **Umgesetzt**, siehe oben.
@@ -412,6 +412,27 @@ for name, shape in plates.items():
   Flächenanzahl ändern sich durch die neuen Finger. Die Bilder in `docs/images/pattern/` bleiben
   byteweise gleich. `tests/allowed_overlaps.json` enthält nur noch Fehler Nr. 6; Nr. 5 und 7
   treten nicht mehr auf.
+
+**Fingerüberstand (2026-12-13)**
+
+- **Gemeint** (Skizze `docs/Besteckschublade_Fingerüberstand.svg`): Die Platten behalten ihr
+  Nennmass, die Aussparungen sind von der Nennkante aus so tief wie das Material (3 mm). Nur die
+  Finger sind um `FINGER_UEBERSTAND` (0,2 mm) länger; von der Fingerspitze aus ist eine Aussparung
+  damit 3,2 mm tief. Zusammengebaut stehen die Finger 0,2 mm über die Aussenfläche der anderen
+  Platte vor (abschleifen).
+- **Wo:** an allen Verbindungen, ausser wo die Finger in einen Hohlraum oder ein Fach vorstehen
+  würden. Entschieden: bündig bleiben Front Rückseite × linke Seitenwand, × rechte Seitenwand,
+  × Trennwand, mittlere Rückseite × Trennwand und × linke Seitenwand der rechten Verlängerung.
+  Auch an der sichtbaren Vorderseite der Front und unter der Grundplatte gilt der Überstand.
+- **Umsetzung:** Spalte „Überstand“ in `JOINTS` (`OVER` oder `FLUSH`); `add_overhangs` in
+  `drawer/joints.py` nach allen Verbindungen, weil erst dann feststeht, welcher Platte jeder Finger
+  gehört. Jeder Finger wird quer durch die andere Platte hindurch verlängert, aber nur in die freie
+  Luft (nicht in ein anderes Teil oder einen schon angesetzten Überstand). Ein erster Versuch
+  direkt in `finger_joint` liess an den Ecken der Front Verlängerungen zurück, deren Finger eine
+  spätere Verbindung einer anderen Platte gab (Stirnseiten in 5 Körper zerfallen).
+- **Folgen:** Fast alle Teile werden an den Fingern 0,2 mm grösser; das Spiel des Besteckeinsatzes
+  zur Trennwand und zur Front sinkt dort von 1 auf 0,8 mm. Die Erzeugung dauert etwa 20 bis 30
+  statt 10 s.
 
 ---
 
