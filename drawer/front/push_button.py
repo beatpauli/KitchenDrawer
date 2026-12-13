@@ -1,12 +1,6 @@
-import math
-
-import Draft
-
 from ..workpiece import Workpiece
 import FreeCAD as App
-import FreeCADGui as Gui
 import Part
-import Sketcher
 
 
 class PushButton(Workpiece):
@@ -23,126 +17,59 @@ class PushButton(Workpiece):
         super().__init__(workpiece_name)
 
     def draw_outline(self):
-        v01 = App.Vector(self.START_VECTOR.x - 0.5 * self.DRUECKER_BREITE, self.START_VECTOR.y, self.START_VECTOR.z)
-        v02 = App.Vector(v01.x + self.DRUECKER_BREITE, v01.y, v01.z)
-        v03 = App.Vector(v02.x, v02.y + self.DRUECKER_LAENGE, v02.z)
-        v04 = App.Vector(v03.x + self.ANSCHLAG_BREITE, v03.y, v03.z)
-        v05 = App.Vector(v04.x, v04.y + self.ANSCHLAG_LAENGE, v04.z)
-        v06 = App.Vector(v01.x + 0.5 * (self.DRUECKER_BREITE + self.STOESSEL_BREITE), v05.y, v05.z)
-        v07 = App.Vector(v06.x, v06.y + self.STOESSEL_LAENGE, v06.z)
-        v08 = App.Vector(v07.x - self.STOESSEL_BREITE, v07.y, v07.z)
-        v09 = App.Vector(v08.x, v08.y - self.STOESSEL_LAENGE, v08.z)
-        v10 = App.Vector(v01.x - self.ANSCHLAG_BREITE, v09.y, v09.z)
-        v11 = App.Vector(v10.x, v10.y - self.ANSCHLAG_LAENGE, v10.z)
-        v12 = App.Vector(v11.x + self.ANSCHLAG_BREITE, v11.y, v11.z)
-        v13 = App.Vector(v12.x, v12.y - self.DRUECKER_LAENGE, v12.z)
+        """Umriss des Drückers: Körper, links und rechts der Anschlag, oben der Stössel.
 
-        l01 = Part.LineSegment(v01, v02)
-        l02 = Part.LineSegment(v02, v03)
-        shapes = self._round_vertex(l01, l02, 2.0)
-        l01 = shapes.get("line_1")
-        a01 = shapes.get("arc")
-        l02 = shapes.get("line_2")
+        Die Eckpunkte laufen im Gegenuhrzeigersinn, beginnend unten links am Körper. Jede Ecke hat
+        einen Radius; None = spitz. Die beiden Innenecken zwischen Körper und Anschlag sind spitz,
+        damit der Anschlag satt an der Vorderseite anliegt (docs/REVIEW.md Nr. 6).
+        """
+        x0, y0, z = self.START_VECTOR.x - 0.5 * self.DRUECKER_BREITE, self.START_VECTOR.y, self.START_VECTOR.z
+        x_stop = 0.5 * (self.DRUECKER_BREITE + self.STOESSEL_BREITE)   # rechte Kante des Stössels ab x0
+        y_body = y0 + self.DRUECKER_LAENGE                              # Oberkante Körper = Unterkante Anschlag
+        y_stop = y_body + self.ANSCHLAG_LAENGE                          # Oberkante Anschlag
+        y_top = y_stop + self.STOESSEL_LAENGE                           # Oberkante Stössel
+        corners = (
+            # Punkt x                                              y        Radius
+            (x0,                                                   y0,      2.0),    # Körper unten links
+            (x0 + self.DRUECKER_BREITE,                            y0,      2.0),    # Körper unten rechts
+            (x0 + self.DRUECKER_BREITE,                            y_body,  None),   # Innenecke Körper/Anschlag
+            (x0 + self.DRUECKER_BREITE + self.ANSCHLAG_BREITE,     y_body,  0.4),    # Anschlag rechts unten
+            (x0 + self.DRUECKER_BREITE + self.ANSCHLAG_BREITE,     y_stop,  0.4),    # Anschlag rechts oben
+            (x0 + x_stop,                                          y_stop,  0.4),    # Innenecke Anschlag/Stössel
+            (x0 + x_stop,                                          y_top,   0.4),    # Stössel oben rechts
+            (x0 + x_stop - self.STOESSEL_BREITE,                   y_top,   0.4),    # Stössel oben links
+            (x0 + x_stop - self.STOESSEL_BREITE,                   y_stop,  0.4),    # Innenecke Stössel/Anschlag
+            (x0 - self.ANSCHLAG_BREITE,                            y_stop,  0.4),    # Anschlag links oben
+            (x0 - self.ANSCHLAG_BREITE,                            y_body,  0.4),    # Anschlag links unten
+            (x0,                                                   y_body,  None),   # Innenecke Anschlag/Körper
+        )
+        points = [App.Vector(x, y, z) for x, y, _ in corners]
+        n = len(points)
+        lines = [Part.LineSegment(points[i], points[(i + 1) % n]) for i in range(n)]
 
-        l03 = Part.LineSegment(v03, v04)
-        # Innenecke Körper/Anschlag ohne Rundung, damit der Anschlag satt an der Vorderseite anliegt
-        # (docs/REVIEW.md Nr. 6)
-        a02 = None
+        # Ecke i liegt zwischen Linie i − 1 und Linie i. Gerundet wird in derselben Reihenfolge wie
+        # früher (Ecke 1 bis n − 1, zuletzt Ecke 0); _round_vertex kürzt die beiden Linien.
+        arcs = [None] * n                                               # arcs[i]: Rundung am Ende von Linie i
+        for i in list(range(1, n)) + [0]:
+            radius = corners[i][2]
+            if radius is None:
+                continue
+            shapes = self._round_vertex(lines[i - 1], lines[i], radius)
+            lines[i - 1], arcs[i - 1], lines[i] = shapes["line_1"], shapes["arc"], shapes["line_2"]
 
-        l04 = Part.LineSegment(v04, v05)
-        shapes = self._round_vertex(l03, l04, 0.4)
-        l03 = shapes.get("line_1")
-        a03 = shapes.get("arc")
-        l04 = shapes.get("line_2")
-
-        l05 = Part.LineSegment(v05, v06)
-        shapes = self._round_vertex(l04, l05, 0.4)
-        l04 = shapes.get("line_1")
-        a04 = shapes.get("arc")
-        l05 = shapes.get("line_2")
-
-        l06 = Part.LineSegment(v06, v07)
-        shapes = self._round_vertex(l05, l06, 0.4)
-        l05 = shapes.get("line_1")
-        a05 = shapes.get("arc")
-        l06 = shapes.get("line_2")
-
-        l07 = Part.LineSegment(v07, v08)
-        shapes = self._round_vertex(l06, l07, 0.4)
-        l06 = shapes.get("line_1")
-        a06 = shapes.get("arc")
-        l07 = shapes.get("line_2")
-
-        l08 = Part.LineSegment(v08, v09)
-        shapes = self._round_vertex(l07, l08, 0.4)
-        l07 = shapes.get("line_1")
-        a07 = shapes.get("arc")
-        l08 = shapes.get("line_2")
-
-        l09 = Part.LineSegment(v09, v10)
-        shapes = self._round_vertex(l08, l09, 0.4)
-        l08 = shapes.get("line_1")
-        a08 = shapes.get("arc")
-        l09 = shapes.get("line_2")
-
-        l10 = Part.LineSegment(v10, v11)
-        shapes = self._round_vertex(l09, l10, 0.4)
-        l09 = shapes.get("line_1")
-        a09 = shapes.get("arc")
-        l10 = shapes.get("line_2")
-
-        l11 = Part.LineSegment(v11, v12)
-        shapes = self._round_vertex(l10, l11, 0.4)
-        l10 = shapes.get("line_1")
-        a10 = shapes.get("arc")
-        l11 = shapes.get("line_2")
-
-        l12 = Part.LineSegment(v12, v13)
-        a11 = None   # Innenecke Anschlag/Körper ohne Rundung, wie a02
-
-        shapes = self._round_vertex(l12, l01, 2.0)
-        l12 = shapes.get("line_1")
-        a12 = shapes.get("arc")
-        l01 = shapes.get("line_2")
-
-        edge01 = l01.toShape()
-        edge02 = a01.toShape()
-        edge03 = l02.toShape()
-        edge04 = None
-        edge05 = l03.toShape()
-        edge06 = a03.toShape()
-        edge07 = l04.toShape()
-        edge08 = a04.toShape()
-        edge09 = l05.toShape()
-        edge10 = a05.toShape()
-        edge11 = l06.toShape()
-        edge12 = a06.toShape()
-        edge13 = l07.toShape()
-        edge14 = a07.toShape()
-        edge15 = l08.toShape()
-        edge16 = a08.toShape()
-        edge17 = l09.toShape()
-        edge18 = a09.toShape()
-        edge19 = l10.toShape()
-        edge20 = a10.toShape()
-        edge21 = l11.toShape()
-        edge22 = None
-        edge23 = l12.toShape()
-        edge24 = a12.toShape()
-
-        edges = [edge01, edge02, edge03, edge04, edge05, edge06, edge07, edge08, edge09, edge10, edge11, edge12,
-                 edge13, edge14, edge15, edge16, edge17, edge18, edge19, edge20, edge21, edge22, edge23, edge24]
-        wire01 = Part.Wire([edge for edge in edges if edge is not None])
-
-        shape = Part.Face(wire01)
-        return shape
+        edges = []
+        for line, arc in zip(lines, arcs):
+            edges.append(line.toShape())
+            if arc is not None:
+                edges.append(arc.toShape())
+        return Part.Face(Part.Wire(edges))
 
     def draw(self):
         pushbutton = self.draw_outline()
         self.shapes[self.name] = pushbutton
 
     def move(self, x, y, r) -> App.Placement:
-        # Do nothing, part is already at final position
+        # Platzierung: um (x, y) verschoben und um r (Bogenmass) um die z-Achse gedreht
         rot = App.Rotation(App.Vector(0, 0, 1), Radian=r)
         new_place = App.Placement(App.Vector(self.START_VECTOR.x + x,
                                              self.START_VECTOR.y + y,
@@ -150,10 +77,8 @@ class PushButton(Workpiece):
         return new_place
 
     def move_to_final_position(self) -> App.Placement:
-        # Do nothing, part is already at final position
-        angle = 0
-        rot = App.Rotation(App.Vector(0, 0, 1), Radian=angle)
-        new_place = App.Placement(self.START_VECTOR, rot)
+        # Endlage in der Front: Stössel zeigt nach hinten (+y), Mitte bei DRUECKER_X_POS / DRUECKER_Y_POS
+        rot = App.Rotation(App.Vector(0, 0, 1), 0)
         new_place = App.Placement(App.Vector(self.START_VECTOR.x + self.DRUECKER_X_POS,
                                              self.START_VECTOR.y - self.FRONT_TIEFE + self.MATERIALDICKE,
                                              self.START_VECTOR.z + self.DRUECKER_Y_POS - 0.5 * self.MATERIALDICKE),

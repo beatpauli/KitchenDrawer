@@ -6,6 +6,7 @@ import FreeCADGui
 from PySide.QtWidgets import QApplication  # FreeCAD-Wrapper: PySide2 (FreeCAD 0.21) bzw. PySide6 (ab 1.0)
 
 # Workaround FreeCAD-Issue #33882: Das python.exe von FreeCAD 26.3 findet die Qt-Plattform-Plugins nicht.
+# setdefault ist gewollt: Ist QT_PLUGIN_PATH schon gesetzt, bleibt diese Einstellung bestehen.
 _qt_plugins = os.path.join(App.getHomePath(), "lib", "qt6", "plugins")
 if os.path.isdir(_qt_plugins):
     os.environ.setdefault("QT_PLUGIN_PATH", _qt_plugins)

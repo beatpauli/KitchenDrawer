@@ -1,13 +1,9 @@
 import math
 
-import Draft
-
 from .push_button import PushButton
 from ..workpiece import Workpiece
 import FreeCAD as App
-import FreeCADGui as Gui
 import Part
-import Sketcher
 
 
 class PushButtonCutout(Workpiece):
@@ -61,7 +57,7 @@ class PushButtonCutout(Workpiece):
         self.shapes[self.name] = outline
 
     def move(self, x, y, r) -> App.Placement:
-        # Do nothing, part is already at final position
+        # Platzierung: um (x, y) verschoben und um r (Bogenmass) um die z-Achse gedreht
         rot = App.Rotation(App.Vector(0, 0, 1), Radian=r)
         new_place = App.Placement(App.Vector(self.START_VECTOR.x + x,
                                              self.START_VECTOR.y + y,
@@ -69,8 +65,5 @@ class PushButtonCutout(Workpiece):
         return new_place
 
     def move_to_final_position(self) -> App.Placement:
-        # Do nothing, part is already at final position
-        angle = 0
-        rot = App.Rotation(App.Vector(0, 0, 1), Radian=angle)
-        new_place = App.Placement(self.START_VECTOR, rot)
-        return new_place
+        # Keine eigene Endlage: Die Kontur wird mit move() an ihren Platz auf der Front gesetzt
+        return App.Placement(self.START_VECTOR, App.Rotation(App.Vector(0, 0, 1), 0))

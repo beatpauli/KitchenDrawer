@@ -132,8 +132,8 @@ Schreibweise. `check.py` meldet deshalb auf `main` zehn „neue Teile“, neun f
 - `QT_PLUGIN_PATH`-Workaround:
   - ➖ steht doppelt in `main.py` und `main_print.py` → in ein Modul auslagern (z. B.
     `freecad_env.py`). *Entfallen: `main_print.py` gelöscht, er steht nur noch in `main.py`.*
-  - **Offen:** wegen `setdefault` wirkungslos, wenn die Variable schon gesetzt ist; falls gewollt,
-    im Kommentar festhalten (`scripts/main.py`).
+  - ✅ wegen `setdefault` wirkungslos, wenn die Variable schon gesetzt ist; falls gewollt,
+    im Kommentar festhalten (`scripts/main.py`). *Erledigt 2026-12-13: Kommentar ergänzt, gewollt.*
 - ✅ Kommentar in `notebook.py` (FreeCAD entfernt `math` aus dem Namensraum): ungewöhnlich,
   `workpiece.py` importiert `math` problemlos vor FreeCAD. Issue-Nummer ergänzen oder streichen.
   Nebenbei: `v1.normalize()` verändert `v1` selbst.
@@ -153,22 +153,28 @@ Klassen in `drawer/front/` und `_round_vertex` in `drawer/workpiece.py`, das sie
   Teile als Liste, Besteckeinsatz per Flag statt auskommentiert.
   *Entfallen: `main.py` ruft `build_parts()` auf; Teile stehen als Tabellen in `drawer/model.py`,
   der Besteckeinsatz wird über `GROUPS` gewählt.*
-- **Offen:** `PushButton.draw_outline`: 12× dasselbe `_round_vertex`-Muster (seit Fehler Nr. 6
+- ✅ `PushButton.draw_outline`: 12× dasselbe `_round_vertex`-Muster (seit Fehler Nr. 6
   10×, zwei Ecken ohne Rundung) → Schleife über Punkt- und Radius-Liste.
-- **Offen:** `_round_vertex`: `assert` (mit `python -O` abgeschaltet) durch `ValueError` ersetzen.
-  ➖ `delta_length` doppelt berechnet: trifft nicht zu, die vier Zweige rechnen es je einmal.
-- **Offen:** `START_VECTOR` ist ein veränderbarer `App.Vector` auf Klassenebene; `v01 = self.START_VECTOR`
+  *Erledigt 2026-12-13: Eckpunkte mit Radius als Tabelle, Rundungen in einer Schleife; Umriss
+  nachweislich gleich (Fläche, Eckpunkte, Kanten).*
+- ✅ `_round_vertex`: `assert` (mit `python -O` abgeschaltet) durch `ValueError` ersetzen;
+  `delta_length` doppelt berechnet. *Erledigt 2026-12-13: `ValueError`; im vierten Zweig stand die
+  Berechnung tatsächlich doppelt (meine Notiz vom selben Tag „trifft nicht zu“ war falsch), entfernt.*
+- ✅ `START_VECTOR` ist ein veränderbarer `App.Vector` auf Klassenebene; `v01 = self.START_VECTOR`
   ist keine Kopie. Eine Zuweisung wie `v01.x = …` würde alle Teile verschieben.
+  *Erledigt 2026-12-13: Property, die bei jedem Zugriff einen neuen Vektor liefert.*
 - Aufräumen:
   - ungenutzte Imports: ➖ `FrontPatern`, `Cutlery*` in `main_print.py` (gelöscht);
-    **offen:** `Draft`, `Sketcher`, `FreeCADGui as Gui` in `front/push_button.py`,
-    `front/push_button_cutout.py` und `front/handle_recess.py`;
+    ✅ `Draft`, `Sketcher`, `FreeCADGui as Gui` (und `math` in `push_button.py`) in
+    `front/push_button.py`, `front/push_button_cutout.py` und `front/handle_recess.py` entfernt;
   - ✅ toter Code nach `sys.exit(...)`: keiner mehr vorhanden;
-  - falsche Kommentare: **offen:** „Do nothing“ in `move()` und `move_to_final_position()` der drei
-    Klassen in `drawer/front/`; ➖ „Drehe 180°“ bei 45° in `front_patern.py:148` (gelöscht);
+  - falsche Kommentare: ✅ „Do nothing“ in `move()` und `move_to_final_position()` der drei
+    Klassen in `drawer/front/` durch zutreffende Kommentare ersetzt; ➖ „Drehe 180°“ bei 45° in `front_patern.py:148` (gelöscht);
   - ✅ Tippfehler in Dateinamen (`pushbuttom`, `patern`): mit der Umbenennung behoben.
+  - ✅ toter Code in `drawer/workpiece.py` (gefunden 2026-12-13): `_cut_finger` und `PartIdentifier`,
+    das alte Verfahren für die Finger, seit dem Neuaufbau unbenutzt; entfernt.
 
 ## Empfehlung
 
 ~~Vor dem Merge **1** und **2** beheben (je eine Zeile)~~ – erledigt. Alle Fehler sind behoben
-(2026-12-13). Die offenen Punkte zur Wartbarkeit bei Gelegenheit.
+(2026-12-13), ebenso die Punkte zur Wartbarkeit.

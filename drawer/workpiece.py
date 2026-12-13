@@ -1,21 +1,14 @@
 from abc import ABC, abstractmethod
-from enum import Enum
 import math
 
 import FreeCAD as App
 import Part
 
 
-class PartIdentifier(Enum):
-    FIRST_PART = 1  # 1. Teil = das Werkstück welches den ersten Fingerausschnitt hat
-    SECOND_PART = 2  # 2. Teil = das Werkstück welches den ersten Finger hat
-
-
 class Workpiece(ABC):
     name = None
 
-    # Zeichnung
-    START_VECTOR = App.Vector(0, 0, 0)
+    # Zeichnung (START_VECTOR ist unten eine Property: bei jedem Zugriff ein neuer Vektor)
     X_AXIS = App.Vector(1, 0, 0)  # x-Achse als Basis für die Winkelberechnung
     Z_AXIS = App.Vector(0, 0, 1)
 
@@ -67,66 +60,16 @@ class Workpiece(ABC):
     # Aussparung für Einraster
     BESTECKEINSATZ_EINRASTER_AUSSPARUNG_BREITE = MATERIALDICKE + 2 * BESTECKEINSATZ_SPIEL
 
+    @property
+    def START_VECTOR(self) -> App.Vector:
+        """Ausgangspunkt der Zeichnung (0, 0, 0). Bei jedem Zugriff ein neuer Vektor: Früher war es ein
+        gemeinsames Klassenattribut, und eine Zuweisung wie v.x = … hätte alle Teile verschoben."""
+        return App.Vector(0, 0, 0)
+
     def __init__(self, workpiece_name):
         self.name = workpiece_name
         # Eigenes Dictionary pro Werkstück (frueher Klassenattribut, das alle Werkstücke geteilt haben)
         self.shapes = {}
-
-    def _cut_finger(self, edge: Part.LineSegment, finger_size, part_identifier) -> Part.Shape:
-        cnt = math.modf(edge.length() / finger_size)
-        if cnt[0] > 0.5:
-            finger_cnt = int(cnt[1])
-        else:
-            finger_cnt = int(cnt[1]) - 1
-
-        if finger_cnt < 1:
-            raise Exception('Finger size too big for this edge')
-
-        rest_finger_size = 0.5 * (edge.length() - (finger_cnt * finger_size))
-        start_pos = App.Vector(0, 0, 0)
-
-        finger_list = list()
-
-        if part_identifier == PartIdentifier.FIRST_PART:
-            # FIRST_PART = Der 1. Teil beginnt gleich mit dem Restfinger-Ausschnitt
-            finger_list.append(Part.makePlane(rest_finger_size, self.MATERIALDICKE, start_pos))
-            # Positionieren auf der Start-Position durch Überspringen des 1. Fingers. Dadruch reduziert sich die Anzahl
-            # bereits um 1
-            start_pos.x = rest_finger_size + finger_size
-            start_cnt = 1
-        elif part_identifier == PartIdentifier.SECOND_PART:
-            # SECOND_PART = Beim 2. Teil verschiebt sich der Ausschnitt auf nach dem Restfinger
-            start_pos.x = rest_finger_size
-            start_cnt = 0
-        else:
-            raise Exception('PartIdentifier not defined, possible values are FIRST_PART or SECOND_PART')
-
-        pos_n = start_pos
-
-        # Nur jeder zweite Finger muss berücksichtigt werden, da sich die Finger abwechselnd auf die beiden Werkstücke
-        # verteilen
-        for n in range(start_cnt, finger_cnt, 2):
-            finger_list.append(Part.makePlane(finger_size, self.MATERIALDICKE, pos_n))
-            pos_n.x = pos_n.x + (2 * finger_size)
-
-        if (part_identifier == PartIdentifier.FIRST_PART and finger_cnt % 2 == 1
-                or part_identifier == PartIdentifier.SECOND_PART and finger_cnt % 2 == 0):
-            # pos_n.x = pos_n.x + finger_size
-            finger_list.append(Part.makePlane(rest_finger_size, self.MATERIALDICKE, pos_n))
-
-        fingers = finger_list[0]
-        for n in range(1, len(finger_list)):
-            fingers = fingers.fuse(finger_list[n])
-
-        angle = self.X_AXIS.getAngle(edge.EndPoint.sub(edge.StartPoint))
-        # Der Winkel hat nur einen Bereich von 0 bis 180 Grad, das Vorzeichen muss separat bestimmt werden
-        if edge.StartPoint.y > edge.EndPoint.y:
-            angle = -angle
-        rot = App.Rotation(App.Vector(0, 0, 1), Radian=angle)
-        new_place = App.Placement(edge.StartPoint, rot)
-        fingers.Placement = fingers.Placement.multiply(new_place)
-
-        return fingers
 
     def _round_vertex(self, line1: Part.LineSegment, line2: Part.LineSegment, radius=1.0) -> dict:
         """
@@ -154,8 +97,10 @@ class Workpiece(ABC):
         def calc_delta_length() -> float:
             """Bestimmt die Länge des Streckenabschnittes um den sich die beiden Linien durch die Rundung verkürzen"""
             d = radius / math.tan(angle)
-            assert d <= line1.length(), "Der Radius der Rundung ist zu gross für die Linie 1"
-            assert d <= line2.length(), "Der Radius der Rundung ist zu gross für die Linie 2"
+            if d > line1.length():
+                raise ValueError("Der Radius der Rundung ist zu gross für die Linie 1")
+            if d > line2.length():
+                raise ValueError("Der Radius der Rundung ist zu gross für die Linie 2")
             return d
 
         def get_arc(line1_point: App.Vector, line2_point: App.Vector) -> Part.Arc:
@@ -220,8 +165,6 @@ class Workpiece(ABC):
             intersection = line1.EndPoint
             # Winkel bestimmen den die beiden Linien einschliessen
             angle = calc_angle(line1.StartPoint, line2.StartPoint)
-            # Länge des Streckenabschnittes bestimmen um den siech die Linien durch die Rundung verkürzen
-            delta_length = radius / math.tan(angle)
             # Die neuen Start-/Endpunkte der Linien bestimmen
             delta_length = calc_delta_length()
             line1.EndPoint = line1.value(line1.length() - delta_length)
@@ -229,7 +172,7 @@ class Workpiece(ABC):
             # Kreisbogen zeichnen
             arc = get_arc(line1.EndPoint, line2.EndPoint)
         else:
-            raise AssertionError("Kein gemeinsamer Start- bzw. Endpunkt der beiden Linien gefunden")
+            raise ValueError("Kein gemeinsamer Start- bzw. Endpunkt der beiden Linien gefunden")
 
         return {"line_1": line1, "line_2": line2, "arc": arc}
 
