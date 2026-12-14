@@ -108,8 +108,10 @@ geschnitten (etwa 65 s). Wie das Muster entsteht, zeigt [`docs/MUSTER.md`](docs/
 für Schritt in Bildern.
 
 Die Finger stehen 0,2 mm über die andere Platte vor (`FINGER_UEBERSTAND`, Skizze
-`docs/Besteckschublade_Fingerüberstand.svg`). Noch nicht berücksichtigt: die Laserkorrektur (siehe
-`docs/VORSCHLAEGE.md`).
+`docs/Besteckschublade_Fingerüberstand.svg`). Die DXF/SVG-Dateien enthalten die **Fahrspur des
+Lasers** mit Kerf-Kompensation: um den halben Strahldurchmesser (0,1 mm) auf die Abfallseite
+versetzt (Skizze `docs/Besteckschublade_Laserkorrektur.svg`). Das Laser-Programm darf deshalb nicht
+noch einmal kompensieren.
 
 Details, weitere Pläne (Ordnerstruktur, Prüfskript, Neuaufbau mit automatischen
 Fingerverbindungen) und Begründungen: [`docs/VORSCHLAEGE.md`](docs/VORSCHLAEGE.md).

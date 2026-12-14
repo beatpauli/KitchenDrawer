@@ -370,7 +370,8 @@ for name, shape in plates.items():
 
 **Noch nicht enthalten** (für den weiteren Neuaufbau):
 - ~~`FINGER_UEBERSTAND` (Aussparungen 0,2 mm tiefer als die Materialdicke)~~ **Umgesetzt**
-  2026-12-13, siehe „Fingerüberstand“. Offen: Laserkorrektur (`makeOffset2D(LASER_DURCHMESSER / 2)`).
+  2026-12-13, siehe „Fingerüberstand“. ~~Laserkorrektur~~ **Umgesetzt** 2026-12-13, siehe
+  „Laserkorrektur“.
 - ~~Front (Schritt 2).~~ **Umgesetzt**, siehe oben; Schraubenlöcher seit 2026-12-13 ebenfalls.
   Offen bleibt der Drücker als eigenes Teil nach dem neuen Verfahren.
 - ~~Besteckeinsatz (Schritt 3).~~ **Umgesetzt**, siehe oben.
@@ -433,6 +434,27 @@ for name, shape in plates.items():
 - **Folgen:** Fast alle Teile werden an den Fingern 0,2 mm grösser; das Spiel des Besteckeinsatzes
   zur Trennwand und zur Front sinkt dort von 1 auf 0,8 mm. Die Erzeugung dauert etwa 20 bis 30
   statt 10 s.
+
+**Laserkorrektur (2026-12-13)**
+
+- **Gemeint** (Skizze `docs/Besteckschublade_Laserkorrektur.svg`): Der Laser schneidet einen Spalt
+  (**Kerf**) so breit wie sein Strahl. Fährt er genau auf der Kontur, brennt die Hälfte davon ins
+  Teil. Die **Kerf-Kompensation** versetzt die Fahrspur um die halbe Spaltbreite
+  (`LASER_DURCHMESSER / 2` = 0,1 mm) auf die Abfallseite: die Aussenkontur nach aussen, Löcher nach
+  innen. Aussenecken des Teils bleiben scharf (Bogen in der Spur).
+- **Verworfen: Eckenkorrektur (Dogbone).** Die Skizze zeigt sie als zweite Korrektur: An
+  Innenecken fährt die Spur diagonal hinein, bis der Strahlrand die Ecke berührt. Kurz umgesetzt
+  (nur an Fingerverbindungen), dann wieder entfernt: Ein Dogbone ist beim CNC-Fräsen nötig, wo der
+  Fräser einen grossen Radius in der Ecke stehen lässt, beim Lasern nicht.
+- **Umsetzung:** nur beim Export (`laser_path` in `drawer/flat.py`, aufgerufen von
+  `scripts/export.py`). Das 3D-Modell und `check.py` bleiben unverändert. Die DXF/SVG-Dateien
+  enthalten jetzt die **Fahrspur des Lasers**, nicht mehr die Kontur des Teils: Das Laser-Programm
+  darf nicht noch einmal kompensieren. Jeder Draht wird einzeln versetzt; die ganze Fläche auf
+  einmal versetzt `makeOffset2D` bei der Rückseite der Front nicht.
+- **Kontrolle:** Alle 992 Drähte der 22 Teile (mit Muster): Die Spur hält genau 0,1 mm Abstand
+  zur Kontur, Aussenkonturen werden grösser, Löcher kleiner. Bei den runden Schraubenlöchern ist
+  die Richtung von `makeOffset2D` umgekehrt; `laser_path` prüft deshalb an der Fläche, ob sie
+  wirklich grösser bzw. kleiner wird.
 
 ---
 

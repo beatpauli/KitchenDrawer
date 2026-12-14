@@ -16,10 +16,11 @@ import time
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_DIR)
 
-from drawer.flat import export_flat, flatten  # noqa: E402
+from drawer.flat import export_flat, flatten, laser_path  # noqa: E402
 from drawer.joints import finger_layout  # noqa: E402
 from drawer.model import (CUTOUTS, GROUP_NAMES, GROUP_OF, JOINTS, NAMES, OTHER_PARTS, PATTERN_COLUMNS,  # noqa: E402
                           PATTERN_ROWS, PLATES, T, build_model)
+from drawer.workpiece import Workpiece  # noqa: E402
 
 OUTPUT_DIR = os.path.join(PROJECT_DIR, "output", "export")
 FCSTD_FILE = os.path.join(OUTPUT_DIR, "kitchen_drawer.FCStd")
@@ -111,13 +112,15 @@ def main(argv: list) -> int:
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     save(parts)
-    flat = {key: flatten(shape) for key, shape in parts.items()}
-    files = export_flat(flat, OUTPUT_DIR, {key: key for key in parts})
+    kerf = Workpiece.LASER_DURCHMESSER / 2
+    paths = {key: laser_path(flatten(shape), kerf) for key, shape in parts.items()}
+    files = export_flat(paths, OUTPUT_DIR, {key: key for key in parts})
     print(f"\nGespeichert: {os.path.relpath(FCSTD_FILE, PROJECT_DIR)}")
-    print(f"Exportiert:  {len(files)} Dateien in {os.path.relpath(OUTPUT_DIR, PROJECT_DIR)}")
-    for key, face in flat.items():
-        bb = face.BoundBox
-        print(f"  {key + '.dxf/.svg':<22} {bb.XLength:6.1f} × {bb.YLength:5.1f} mm, {len(face.Edges)} Kanten")
+    print(f"Exportiert:  {len(files)} Dateien in {os.path.relpath(OUTPUT_DIR, PROJECT_DIR)} "
+          f"(Fahrspur des Lasers, Kerf-Kompensation {kerf} mm)")
+    for key, path in paths.items():
+        bb = path.BoundBox
+        print(f"  {key + '.dxf/.svg':<22} {bb.XLength:6.1f} × {bb.YLength:5.1f} mm, {len(path.Edges)} Kanten")
 
     print(f"\nDauer: {time.perf_counter() - start:.1f} s")
     return 0
